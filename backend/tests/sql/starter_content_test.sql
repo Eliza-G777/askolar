@@ -34,6 +34,15 @@ select pg_temp.is_true($q$ select title = 'My own title' from public.lessons whe
 select pg_temp.is_true($q$ select s = (select starts_at from public.competitions where id = '50ade300-0013-4000-8000-000000000001') and l = (select count(*) from public.lessons) and r = (select count(*) from public.competition_criteria) from first_run $q$, 'a second run adds nothing and moves no date');
 select pg_temp.is_true($q$ select not exists (select 1 from public.lessons l where l.id::text like '50ade300%' and l.lab_id <> '' and not exists (select 1 from public.labs b where b.id = l.lab_id)) $q$, 'every lesson''s lab exists');
 
+select pg_temp.is_true($q$ select count(*) = 4 from public.competitions where id::text like '50ade300%' and status = 'draft' $q$, 'the rounds wait as drafts, because their questions are private');
+select pg_temp.is_true($q$ select not exists (select 1 from public.competition_questions where competition_id::text like '50ade300%') and not exists (select 1 from public.competition_lab_keys where competition_id::text like '50ade300%') $q$, 'the public file holds no question and no target');
+\ir ../content/example_rounds.sql
+create temp table opened as select id, starts_at from public.competitions where id::text like '50ade300%';
+\ir ../content/example_rounds.sql
+select pg_temp.is_true($q$ select count(*) = 4 from public.competitions c join opened o using (id) where c.status = 'published' and c.starts_at = o.starts_at $q$, 'the private file opens the rounds, and a second run moves no date');
+select pg_temp.is_true($q$ select count(*) = 3 and bool_and(k.correct is not null) from public.competition_questions q left join public.competition_keys k on k.question_id = q.id where q.competition_id::text like '50ade300%' $q$, 'every question has its answer');
+select pg_temp.is_true($q$ select c.lab_goal like 'Example goal%' and k.target = 7 from public.competitions c join public.competition_lab_keys k on k.competition_id = c.id where c.id = '50ade300-0013-4000-8000-000000000002' $q$, 'the lab round has its goal and target');
+
 create temp table klass as select code from public.classes where id = '50ade300-0007-4000-8000-000000000001'; grant select on klass to public;
 select pg_temp.is_true($q$ select length(code) >= 6 and code <> 'SUPADEMY' from klass $q$, 'the class has a code nobody can guess');
 -- a student

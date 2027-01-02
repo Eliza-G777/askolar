@@ -422,41 +422,21 @@ CLUB = dict(slug='supademy-club', name='Supademy Club', name_am='የሱፓደሚ
 NEWS = [('News', 'Five free courses are open', 'How to use Supademy, physics, chemistry, biology and maths. Each lesson is short, and most have a lab you can try at once.', '#my/academy', 'Open the courses'),
  ('Event', 'The Supademy Science Challenge has started', 'A quiz, a lab challenge and a project. Everyone may take part, alone or in a team of up to three.', '#competitions', 'See the challenge')]
 
+# The questions, the goal of the lab round and every answer are not here and never will be: this repository is public.
+# They are in a private file, and `build.py --answers FILE` turns that file into SQL beside it.
 CUP = dict(title='Supademy Science Challenge', color='#101A3A',
  rounds=[
   dict(name='Quiz', kind='quiz', start=0, end=21, minutes=15, summary='Ten questions from physics, chemistry, biology and maths. Take part alone or in a team of up to three.',
    details='Round 1: a quiz with ten questions. You have 15 minutes from the moment you start, and Supademy marks it.\nRound 2: a lab challenge.\nRound 3: a project, judged with a rubric that everyone can read.\n\nPrepare with the free courses in physics, chemistry, biology and maths.'),
   dict(name='Lab round', kind='lab', start=22, end=29, minutes=None, summary='Use the pendulum lab to find one number.', details='Work out your answer, test it in the lab and send the number. You have three tries.',
-   lab='pendulum-energy', goal='Find the length of string that makes one full swing take 2.0 seconds on Earth. Use a small angle.', unit='m', tries=3, target=1.0, tolerance=0.05),
+   lab='pendulum-energy', unit='m', tries=3),
   dict(name='Project round', kind='project', start=30, end=44, minutes=None, summary='Build or explain something that solves a problem around you, and share a link to it.',
    details='Use at least one idea from science or maths. It can be a model, a poster, a short video, a program or an experiment. Say what you tried, what happened and what you would change.'),
  ],
  prizes=[(1, 'Gold badge and a Supademy certificate'), (2, 'Silver badge and a Supademy certificate'), (3, 'Bronze badge and a Supademy certificate')],
- rubric=[('Idea', 'Does it answer a real problem?', 10), ('Science', 'Is the science or maths correct and explained?', 10), ('Testing', 'Was it tried, measured and improved?', 10), ('Presentation', 'Is it easy to follow?', 5)],
- quiz=[
-  ('A car travels 150 km in 2 hours. What is its average speed?', ['50 km/h', '75 km/h', '148 km/h', '300 km/h'], 1),
-  ('Which gas do plants take in to make sugar?', ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Hydrogen'], 2),
-  ('What is the pH of pure water at room temperature?', ['0', '1', '7', '14'], 2),
-  ('Solve 3x + 5 = 20.', ['x = 3', 'x = 5', 'x = 15', 'x = 25'], 1),
-  ('Which part of a cell releases energy from food?', ['The mitochondria', 'The nucleus', 'The cell wall', 'The vacuole'], 0),
-  ('A 6 V battery is connected to a 3 Ω resistor. What is the current?', ['0.5 A', '2 A', '9 A', '18 A'], 1),
-  ('How many atoms are in one molecule of H₂O?', ['1', '2', '3', '4'], 2),
-  ('A right triangle has short sides 3 and 4. How long is the longest side?', ['5', '6', '7', '12'], 0),
-  ('Where does light travel fastest?', ['In water', 'In glass', 'In air', 'In a vacuum'], 3),
-  ('Two coins are tossed. What is the chance that both show heads?', ['1/2', '1/3', '1/4', '1/8'], 2),
- ])
+ rubric=[('Idea', 'Does it answer a real problem?', 10), ('Science', 'Is the science or maths correct and explained?', 10), ('Testing', 'Was it tried, measured and improved?', 10), ('Presentation', 'Is it easy to follow?', 5)])
 SPRINT = dict(title='Supademy Maths Sprint', color='#7c3aed', start=0, end=30, minutes=10, summary='Eight quick questions in ten minutes. For one person.',
- details='Keep paper and a pen next to you. The questions come in a different order for each person.',
- quiz=[
-  ('What is 15% of 200?', ['15', '20', '30', '35'], 2),
-  ('What is 3/4 as a decimal?', ['0.34', '0.43', '0.75', '1.33'], 2),
-  ('What is the next number: 2, 6, 18, 54, …?', ['72', '108', '162', '216'], 2),
-  ('What is the area of a triangle with base 10 cm and height 6 cm?', ['16 cm²', '30 cm²', '60 cm²', '120 cm²'], 1),
-  ('Which number is prime?', ['21', '27', '29', '33'], 2),
-  ('A price rises from 80 birr to 100 birr. What is the increase in per cent?', ['20%', '25%', '80%', '125%'], 1),
-  ('What is the average of 4, 8 and 12?', ['6', '8', '12', '24'], 1),
-  ('What is 2³ × 2²?', ['10', '12', '32', '64'], 2),
- ])
+ details='Keep paper and a pen next to you. The questions come in a different order for each person.')
 
 # Only for an account the owner makes: username supademy.tutor, signed up as a tutor. The profile still goes through the usual checks.
 TUTOR = dict(username='supademy.tutor', headline='The Supademy team: physics, chemistry and maths, grades 7 to 12',

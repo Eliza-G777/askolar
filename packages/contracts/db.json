@@ -25,6 +25,98 @@
     "value"
    ]
   },
+  "arena_hidden_tests": {
+   "kind": "table",
+   "columns": {
+    "problem_id": "text",
+    "kind": "text",
+    "n": "integer",
+    "input": "text",
+    "output": "text"
+   },
+   "notNull": [
+    "problem_id",
+    "kind",
+    "n",
+    "input",
+    "output"
+   ]
+  },
+  "arena_problems": {
+   "kind": "table",
+   "columns": {
+    "id": "text",
+    "competition_id": "uuid",
+    "level": "integer",
+    "topic": "text",
+    "position": "integer",
+    "points": "integer",
+    "title": "text",
+    "body": "jsonb",
+    "published": "boolean",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "level",
+    "topic",
+    "position",
+    "points",
+    "title",
+    "body",
+    "published",
+    "created_at"
+   ]
+  },
+  "arena_submissions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "problem_id": "text",
+    "competition_id": "uuid",
+    "user_id": "uuid",
+    "lang": "text",
+    "code": "text",
+    "passed": "integer",
+    "total": "integer",
+    "accepted": "boolean",
+    "facts": "jsonb",
+    "ai_note": "text",
+    "shared": "boolean",
+    "final_passed": "integer",
+    "final_total": "integer",
+    "final_at": "timestamp with time zone",
+    "final_by": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "problem_id",
+    "user_id",
+    "lang",
+    "code",
+    "passed",
+    "total",
+    "accepted",
+    "facts",
+    "ai_note",
+    "shared",
+    "created_at"
+   ]
+  },
+  "arena_thanks": {
+   "kind": "table",
+   "columns": {
+    "submission_id": "uuid",
+    "user_id": "uuid",
+    "at": "timestamp with time zone"
+   },
+   "notNull": [
+    "submission_id",
+    "user_id",
+    "at"
+   ]
+  },
   "assessment_scores": {
    "kind": "table",
    "columns": {
@@ -118,7 +210,8 @@
     "percent": "numeric(5,1)",
     "passed": "boolean",
     "started_at": "timestamp with time zone",
-    "submitted_at": "timestamp with time zone"
+    "submitted_at": "timestamp with time zone",
+    "waiting": "integer"
    },
    "notNull": [
     "id",
@@ -130,7 +223,8 @@
     "max_score",
     "percent",
     "passed",
-    "submitted_at"
+    "submitted_at",
+    "waiting"
    ]
   },
   "attendance": {
@@ -922,7 +1016,8 @@
     "lab_id": "text",
     "lab_goal": "text",
     "lab_unit": "text",
-    "lab_tries": "integer"
+    "lab_tries": "integer",
+    "ai_rule": "text"
    },
    "notNull": [
     "id",
@@ -946,7 +1041,8 @@
     "lab_id",
     "lab_goal",
     "lab_unit",
-    "lab_tries"
+    "lab_tries",
+    "ai_rule"
    ]
   },
   "course_announcements": {
@@ -967,6 +1063,28 @@
     "body",
     "pinned",
     "created_at"
+   ]
+  },
+  "course_drafts": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "owner_id": "uuid",
+    "title": "text",
+    "step": "text",
+    "data": "jsonb",
+    "course_id": "uuid",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "owner_id",
+    "title",
+    "step",
+    "data",
+    "created_at",
+    "updated_at"
    ]
   },
   "course_members": {
@@ -1169,7 +1287,10 @@
     "question": "text",
     "options": "jsonb",
     "answer": "integer",
-    "points": "integer"
+    "points": "integer",
+    "kind": "text",
+    "spec": "jsonb",
+    "explanation": "text"
    },
    "notNull": [
     "id",
@@ -1178,7 +1299,10 @@
     "question",
     "options",
     "answer",
-    "points"
+    "points",
+    "kind",
+    "spec",
+    "explanation"
    ]
   },
   "exams": {
@@ -1944,6 +2068,86 @@
     "created_at"
    ]
   },
+  "quest_answers": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "unit": "uuid",
+    "user_id": "uuid",
+    "value": "numeric",
+    "readings": "jsonb",
+    "note": "text",
+    "facts": "jsonb",
+    "score": "numeric",
+    "at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "unit",
+    "user_id",
+    "value",
+    "readings",
+    "note",
+    "facts",
+    "score",
+    "at"
+   ]
+  },
+  "quest_given": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "unit": "uuid",
+    "n": "integer",
+    "at": "timestamp with time zone"
+   },
+   "notNull": [
+    "competition_id",
+    "unit",
+    "n",
+    "at"
+   ]
+  },
+  "quest_versions": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "n": "integer",
+    "given": "jsonb",
+    "answer": "numeric",
+    "tolerance": "numeric"
+   },
+   "notNull": [
+    "competition_id",
+    "n",
+    "given",
+    "answer",
+    "tolerance"
+   ]
+  },
+  "question_sets": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "owner_id": "uuid",
+    "lesson_id": "uuid",
+    "request_id": "uuid",
+    "title": "text",
+    "note": "text",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "owner_id",
+    "title",
+    "note",
+    "created_at",
+    "updated_at"
+   ]
+  },
   "rate_limits": {
    "kind": "table",
    "columns": {
@@ -2321,6 +2525,61 @@
     "section_id",
     "user_id",
     "added_at"
+   ]
+  },
+  "set_answers": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "question_id": "uuid",
+    "given": "jsonb",
+    "ok": "boolean",
+    "first_ok": "boolean",
+    "got": "integer",
+    "pending": "boolean",
+    "why": "text",
+    "note": "text",
+    "tries": "integer",
+    "answered_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "question_id",
+    "ok",
+    "first_ok",
+    "got",
+    "pending",
+    "why",
+    "note",
+    "tries",
+    "answered_at"
+   ]
+  },
+  "set_questions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "set_id": "uuid",
+    "position": "integer",
+    "kind": "text",
+    "question": "text",
+    "options": "jsonb",
+    "answer": "integer",
+    "points": "integer",
+    "explanation": "text",
+    "spec": "jsonb"
+   },
+   "notNull": [
+    "id",
+    "set_id",
+    "position",
+    "kind",
+    "question",
+    "options",
+    "answer",
+    "points",
+    "explanation",
+    "spec"
    ]
   },
   "studio_files": {
@@ -3013,6 +3272,21 @@
     "definer": true
    }
   ],
+  "answer_question": [
+   {
+    "args": [
+     "p_question",
+     "p_given"
+    ],
+    "types": [
+     "uuid",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "api_cleanup": [
    {
     "args": [],
@@ -3039,6 +3313,112 @@
     "definer": true
    }
   ],
+  "arena_facts": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "jsonb"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": false
+   }
+  ],
+  "arena_final_inputs": [
+   {
+    "args": [
+     "p_problem"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text[]",
+    "definer": true
+   }
+  ],
+  "arena_final_queue": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "arena_final_save": [
+   {
+    "args": [
+     "p_submission",
+     "p_outputs"
+    ],
+    "types": [
+     "uuid",
+     "text[]"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "arena_inputs": [
+   {
+    "args": [
+     "p_problem"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text[]",
+    "definer": true
+   }
+  ],
+  "arena_may_judge": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "competitions",
+    "definer": true
+   }
+  ],
+  "arena_may_read": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "arena_may_send": [
+   {
+    "args": [
+     "p_problem"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "arena_problems",
+    "definer": true
+   }
+  ],
   "arena_prize_route": [
    {
     "args": [
@@ -3054,7 +3434,140 @@
     "definer": true
    }
   ],
+  "arena_round": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "arena_round_open": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "arena_runs_problem": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "arena_score_entry": [
+   {
+    "args": [
+     "p_comp",
+     "p_unit"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "numeric",
+    "definer": true
+   }
+  ],
+  "arena_send": [
+   {
+    "args": [
+     "p_problem",
+     "p_lang",
+     "p_code",
+     "p_outputs",
+     "p_facts",
+     "p_ai_note"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text",
+     "text[]",
+     "jsonb",
+     "text"
+    ],
+    "required": 4,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "arena_share": [
+   {
+    "args": [
+     "p_submission",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "arena_short_name": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "arena_solutions": [
+   {
+    "args": [
+     "p_problem"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "arena_thank": [
+   {
+    "args": [
+     "p_submission",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 1,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "arena_tidy": [
    {
     "args": [
      "p"
@@ -3836,6 +4349,19 @@
     "definer": true
    }
   ],
+  "competition_extra": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "competition_from_template": [
    {
     "args": [
@@ -4407,6 +4933,19 @@
     "definer": true
    }
   ],
+  "edits_set": [
+   {
+    "args": [
+     "p_set"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "end_classroom": [
    {
     "args": [
@@ -4480,6 +5019,19 @@
     "definer": false
    }
   ],
+  "exam_paper": [
+   {
+    "args": [
+     "p_exam"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "family_school": [
    {
     "args": [
@@ -4503,6 +5055,21 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "finish_course_draft": [
+   {
+    "args": [
+     "p_draft",
+     "p_course"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -5316,6 +5883,25 @@
     "definer": true
    }
   ],
+  "mark_attempt": [
+   {
+    "args": [
+     "p_attempt",
+     "p_question",
+     "p_got",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "integer",
+     "text"
+    ],
+    "required": 3,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "mark_competition_award": [
    {
     "args": [
@@ -5354,6 +5940,48 @@
     ],
     "required": 0,
     "returns": "integer",
+    "definer": true
+   }
+  ],
+  "mark_question": [
+   {
+    "args": [
+     "p_kind",
+     "p_answer",
+     "p_spec",
+     "p_points",
+     "p_given",
+     "p_trust"
+    ],
+    "types": [
+     "text",
+     "integer",
+     "jsonb",
+     "integer",
+     "jsonb",
+     "boolean"
+    ],
+    "required": 5,
+    "returns": "jsonb",
+    "definer": false
+   }
+  ],
+  "mark_set_answer": [
+   {
+    "args": [
+     "p_user",
+     "p_question",
+     "p_got",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "integer",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
     "definer": true
    }
   ],
@@ -5481,6 +6109,15 @@
     "types": [],
     "required": 0,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_arena": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -5618,6 +6255,15 @@
     "definer": true
    }
   ],
+  "my_final_checks": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
   "my_judging": [
    {
     "args": [],
@@ -5712,6 +6358,19 @@
      "uuid"
     ],
     "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_quest": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
     "returns": "jsonb",
     "definer": true
    }
@@ -6349,6 +7008,161 @@
     "definer": true
    }
   ],
+  "q_number": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "numeric",
+    "definer": false
+   }
+  ],
+  "q_text": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "q_unit": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "quest_entry": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "competition_entries",
+    "definer": true
+   }
+  ],
+  "quest_readings_ok": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "jsonb"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": false
+   }
+  ],
+  "quest_work": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "question_fault": [
+   {
+    "args": [
+     "q"
+    ],
+    "types": [
+     "jsonb"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "question_public": [
+   {
+    "args": [
+     "p_kind",
+     "p_spec",
+     "p_seed",
+     "p_tests"
+    ],
+    "types": [
+     "text",
+     "jsonb",
+     "text",
+     "boolean"
+    ],
+    "required": 3,
+    "returns": "jsonb",
+    "definer": false
+   }
+  ],
+  "question_right": [
+   {
+    "args": [
+     "p_kind",
+     "p_answer",
+     "p_spec"
+    ],
+    "types": [
+     "text",
+     "integer",
+     "jsonb"
+    ],
+    "required": 3,
+    "returns": "jsonb",
+    "definer": false
+   }
+  ],
+  "question_set": [
+   {
+    "args": [
+     "p_lesson",
+     "p_set"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "question_set_results": [
+   {
+    "args": [
+     "p_set"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
   "rate": [
    {
     "args": [
@@ -6952,6 +7766,21 @@
     "definer": true
    }
   ],
+  "save_question_set": [
+   {
+    "args": [
+     "p_set",
+     "p_questions"
+    ],
+    "types": [
+     "jsonb",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "save_school_day": [
    {
     "args": [
@@ -7189,6 +8018,19 @@
     "definer": true
    }
   ],
+  "sees_set": [
+   {
+    "args": [
+     "p_set"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "send_cheer": [
    {
     "args": [
@@ -7218,6 +8060,27 @@
     ],
     "required": 2,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "send_quest": [
+   {
+    "args": [
+     "p_comp",
+     "p_value",
+     "p_readings",
+     "p_note",
+     "p_facts"
+    ],
+    "types": [
+     "uuid",
+     "numeric",
+     "jsonb",
+     "text",
+     "jsonb"
+    ],
+    "required": 4,
+    "returns": "jsonb",
     "definer": true
    }
   ],

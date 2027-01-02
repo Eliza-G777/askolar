@@ -74,6 +74,7 @@ STEM.pages.push({
           ${thisUnit ? `<section class="lhcard"><h3>${ico('calendar')} ${E(thisUnit.title)}</h3>${thisUnit.summary ? `<p class="muted">${E(thisUnit.summary)}</p>` : ''}<ol class="lhlist">${outline.filter(o => o.unit_id === thisUnit.id).map(row).join('')}</ol><a class="more" href="#course-${E(id)}/lectures">All weeks ${ico('arrow')}</a></section>` : ''}
           ${news.length ? `<section class="lhcard"><h3>${ico('megaphone')} Latest announcement</h3>${newsHTML(news.slice(0, 1))}<a class="more" href="#course-${E(id)}/announcements">All announcements ${ico('arrow')}</a></section>` : ''}
           ${c.description ? `<section class="lhcard"><h3>About this course</h3><div class="lhmd">${md(c.description)}</div></section>` : ''}
+          ${(c.syllabus || {}).ai ? `<p class="note aiby">Drafted with AI, checked by <b data-noi18n>${E(c.syllabus.ai.by)}</b></p>` : ''}
         </div><aside class="lhcol">
           <section class="lhcard lhinfo"><h3>Course information</h3><dl>${c.code ? `<dt>Code</dt><dd>${E(c.code)}</dd>` : ''}${instructor ? `<dt>Instructor</dt><dd>${E(instructor)}</dd>` : ''}${term ? `<dt>Term</dt><dd>${E(term.name)}</dd>` : ''}${c.meets ? `<dt>Meets</dt><dd>${E(c.meets)}</dd>` : ''}${c.grade ? `<dt>For</dt><dd>${E(c.grade)}</dd>` : ''}<dt>Lectures</dt><dd>${outline.length} in ${units.length || 1} ${units.length === 1 ? 'unit' : 'units'}</dd></dl></section>
           ${sylHTML(false) ? `${sylHTML(false)}<a class="more lhmore" href="#course-${E(id)}/syllabus">Full syllabus: textbook, office hours, rules ${ico('arrow')}</a>` : ''}
@@ -139,6 +140,7 @@ STEM.pages.push({
         ${l.takeaways ? `<section class="lhcard lhkey"><h3>${ico('star')} Key points</h3><div class="lhmd">${md(l.takeaways)}</div></section>` : ''}
         ${lab || exam ? `<div class="lhlinks">${lab ? `<a class="linkcard lablink" href="#${E(lab.id)}" style="--c:${E(subj(lab.subject_id).color)}"><small>Lab for this lecture</small><b>${E(lab.title)}</b><span>Open the lab →</span></a>` : ''}${exam ? `<a class="linkcard" href="#exam-${E(exam.id)}" style="--c:#5a3fa8"><small>Check your understanding</small><b>${E(exam.title)}</b><span>Take the quiz →</span></a>` : ''}</div>` : ''}
         ${lab && STEM.state.user ? '<div class="labres"></div>' : ''}
+        <section class="lqbox" hidden></section>
         ${resources(l.resources)}
         <section class="lhcard lhqa"><div class="row between"><h3>${ico('message')} Questions and answers</h3><button class="btn ghost sm qarefresh">Refresh</button></div>
           <form class="lhask"><textarea name="q" rows="2" maxlength="2000" placeholder="${edit ? 'Post a question for the class, or answer below' : 'Ask about this lecture. Your classmates can see it; your teacher answers.'}" aria-label="Your question"></textarea><button class="btn y sm">Ask</button></form>
@@ -156,6 +158,8 @@ STEM.pages.push({
     // the lab: remember the lecture it was opened from, so what the student finds can be saved to it
     const labLink = el.querySelector('.lablink'); if (labLink) labLink.addEventListener('click', () => { try { sessionStorage.setItem('askolarLabFor', JSON.stringify({ lab: l.lab_id, lesson: lid, course: cid, title: l.title })); } catch (e) {} });
     const labBox = el.querySelector('.labres'); if (labBox) STEM.loadScript('assets/js/space/lab-results.js').then(() => STEM.labResults.lesson(labBox, { lessonId: lid, title: l.title, staff: edit })).catch(() => {});
+    // questions of every kind inside the lesson (space/lesson-questions.js)
+    const lq = el.querySelector('.lqbox'); if (STEM.state.user) STEM.teach('questions', 'store-questions', 'lesson-questions').then(() => { if (!lq.isConnected) return; lq.hidden = false; return STEM.questionSet(lq, { lesson: lid, edit, about: () => ({ subject_id: c.subject_id, grade: c.grade, topic: l.title }) }); }).catch(() => { lq.hidden = true; });
     if (STEM.studio) STEM.studio.lessonExtras(el.querySelector('.stdbox'), { lid, cid, edit, title: l.title });
     // Focus: only the lecture; notes and questions stay under it. Remembered in this browser; Esc leaves it.
     const fb = el.querySelector('.lhfocusb'), fset = on => { document.body.classList.toggle('lhfocus', on); fb.setAttribute('aria-pressed', on); fb.lastChild.textContent = on ? ' Leave focus' : ' Focus'; try { sessionStorage.setItem('askolarFocus', on ? '1' : ''); } catch (e) {} };
@@ -306,7 +310,7 @@ STEM.pages.push({
     el.querySelector('.addl').onclick = () => { lessons.forEach(x => x._open = false); lessons.push(blankLesson(units.length ? units[units.length - 1].id : null)); drawL(); el.querySelector('.les').lastElementChild.querySelector('.lt').focus(); };
     el.querySelector('.adda').onclick = () => { asg.push({ title: '', instructions: '', due_date: null, points: 10, published: true }); drawA(); el.querySelector('.asg').lastElementChild.querySelector('.at').focus(); };
     el.querySelector('.save').onclick = async () => {
-      const syllabus = {}; el.querySelectorAll('[data-syl]').forEach(t => { if (t.value.trim()) syllabus[t.dataset.syl] = t.value.trim(); });
+      const syllabus = {}; el.querySelectorAll('[data-syl]').forEach(t => { if (t.value.trim()) syllabus[t.dataset.syl] = t.value.trim(); }); if ((c.syllabus || {}).ai) syllabus.ai = c.syllabus.ai;
       const data = { id: id === 'new' ? null : id, title: f.title.value.trim(), code: f.code.value, subject_id: f.subject_id.value, grade: f.grade.value.trim(), description: f.description.value.trim(), color: cc({ subject_id: f.subject_id.value, color: c.color }),
         logo: lp.get().logo, published: f.published.checked, position: c.position || 0, meets: f.meets.value, syllabus, instructor_id: f.instructor_id ? f.instructor_id.value || null : c.tutor_id, term_id: f.term_id ? f.term_id.value || null : c.term_id || null };
       if (!data.title) { ui.toast('Give the course a title', 'bad'); f.title.focus(); return; }

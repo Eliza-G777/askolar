@@ -73,6 +73,8 @@ jobs:
           node tools/check-budgets.mjs
       - name: No secret key is in anything a browser or a phone receives (after the build, so the built site is read too)
         run: node tests/tools/secrets_test.mjs && node tools/check-secrets.mjs
+      - name: No answer of a competition round is in this public repository
+        run: node tests/tools/round_keys_test.mjs
       - name: Demo schools match their source, and the account script never touches real accounts
         run: python3 tools/build_pilot.py && git diff --exit-code backend/supabase/demo/load_demo_schools.sql apps/web/assets/js/space/pilot-data.js && node tests/tools/pilot_accounts_test.mjs
       - name: Payment and classroom functions (signatures, amounts, tokens)
@@ -88,7 +90,7 @@ jobs:
       - name: Push sender rules (which links travel, what each Firebase answer means)
         run: node tests/tools/push_test.mjs && node tests/tools/telegram_test.mjs
       - name: The book reader (paragraphs, main points, the PDF relay) and its AI help
-        run: node tests/tools/book_reader_test.mjs && node tests/tools/tutor_read_test.mjs
+        run: node tests/tools/book_reader_test.mjs && node tests/tools/tutor_read_test.mjs && node tests/tools/tutor_teach_test.mjs
       - name: The library desk (which book a link or a file is for, and how it is saved)
         run: node tests/tools/library_desk_test.mjs
       - name: Titles of YouTube videos for a tutor's course (with a pretend YouTube)

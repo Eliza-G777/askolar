@@ -1,0 +1,6 @@
+{
+ "_": "Made up for the tests. The real questions and answers are not in this repository.",
+ "cup_quiz": [["Example question one", ["a", "b", "c", "d"], 2], ["Example question two", ["a", "b", "c", "d"], 0]],
+ "cup_lab": {"goal": "Example goal: find the length.", "target": 7, "tolerance": 0.5},
+ "sprint_quiz": [["Example sum", ["1", "2", "3", "4"], 3]]
+}

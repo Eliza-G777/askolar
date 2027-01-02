@@ -580,7 +580,6 @@ Object.assign(STEM.i18n.dicts.om, {
   'Coding exercises': 'Shaakala koodii',
   'Example': 'Fakkeenya',
   'AI tutor': 'Barsiisaa AI',
-  'Ask a question in English or Amharic…': 'Afaan Ingiliziitiin yookaan Afaan Amaaraatiin gaafadhu…',
   'New chat': 'Haasawa haaraa',
   'Explain this lab simply': 'Laaboraatorii kana salphaatti ibsi',
   'Give me a hint': 'Gorsa xiqqaa naaf kenni',
