@@ -133,10 +133,14 @@ async def biology(br, errs):
     await pg.goto(B + '#project-' + pid); await pg.click('.projview .open'); await pg.wait_for_selector('#bio-studio .analysis table'); await pg.wait_for_timeout(300)
     check(await a.locator('.analysis table').inner_text() == before, 'opened again, the readings are the same')
     # a rising curve with much scatter must not be called an optimum
-    wrong = 0
+    # The lab's rule errs in 1 to 2 runs of 100, measured over 1000 runs, so 25 runs with numbers of their own would fail by chance now and then.
+    # The same seed gives the same 25 scatters each time; one step, so that no animation takes a number in between
     await a.locator('.sys').select_option('photo'); await a.locator('.reps').evaluate("i => { i.value = 3; i.dispatchEvent(new Event('input')); }")
-    for _ in range(25):
-        await a.locator('.run').click(); wrong += 'highest value' in await a.locator('.writeup').inner_text()
+    runs = await a.evaluate("""a => { let s = 2027, wrong = 0; const old = Math.random, seen = new Set();
+      Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      try { for (let i = 0; i < 25; i++) { a.querySelector('.run').click(); seen.add(a.querySelector('.analysis').textContent); wrong += a.querySelector('.writeup').textContent.includes('highest value'); } } finally { Math.random = old; }
+      return { wrong, different: seen.size }; }"""); wrong = runs['wrong']
+    check(runs['different'] == 25, 'each run has scatter of its own', runs['different'])
     check(wrong <= 2, 'scatter is not taken for an optimum', wrong, 'of 25')
     for s in ('osmosis', 'growth', 'transpiration'):
         await a.locator('.sys').select_option(s); await a.locator('.run').click(); check(await a.locator('.analysis tbody tr').count() == 9 and 'NaN' not in await a.inner_text(), s + ' runs')
