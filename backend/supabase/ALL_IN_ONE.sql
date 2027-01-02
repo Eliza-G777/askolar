@@ -1,5 +1,5 @@
 -- ============================================================
--- Supademy: the whole database in one file (78 migrations, made by tools/build_sql.py).
+-- Supademy: the whole database in one file (79 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 109.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -15302,6 +15302,13 @@ end $$;
 revoke execute on function public.set_favourite_tutor(uuid, boolean) from public, anon;
 grant execute on function public.set_favourite_tutor(uuid, boolean) to authenticated;
 notify pgrst, 'reload schema';
+
+-- >>> 20270224120000_supademy_official_id_wording.sql
+-- Supademy: "official ID", not "Fayda ID" -- Supademy works in any country, and Fayda is Ethiopia's own national ID.
+-- Safe to run again.
+update public.app_settings
+set value = jsonb_set(value, '{tutor_agreement}', to_jsonb(replace(value->>'tutor_agreement', 'Fayda ID', 'official ID')))
+where key = 'tutors' and value ? 'tutor_agreement' and value->>'tutor_agreement' like '%Fayda ID%';
 
 -- Check: this should say 109.
 select count(*) as tables_found from information_schema.tables

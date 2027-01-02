@@ -97,14 +97,14 @@ const overrideLanding = () => {
     const ctas = !u ? '<a class="btn y" href="#signup-parent">I am a parent</a><a class="btn ghost" href="#tutors/teach">I want to tutor</a>'
       : role() === 'tutor' ? `<a class="btn y" href="#my/tutors">Open my tutoring ${ico('arrow')}</a>` : `<a class="btn y" href="#my/tutors">Find a tutor ${ico('arrow')}</a>${['student', 'parent'].includes(role()) ? '<a class="btn ghost" href="#my/tutors/mine">My requests</a>' : ''}`;
     const visual = '<div class="slhost" style="min-height:440px"></div>';
-    el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Supademy team checks every tutor\'s Fayda ID in person and one reference before families can see them.', ctas,
+    el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Supademy team checks every tutor\'s official ID in person and one reference before families can see them.', ctas,
         visual }) +
       L.sec('Find a tutor', list.length ? `${list.length} checked tutor${list.length === 1 ? '' : 's'}` : '', '<div class="tfind"></div>') +
       '<div class="tcland"></div>' +
       (u ? '' : L.sec('', '', `<div class="lcta"><div><h2>Teach and earn on Supademy.</h2><p>Choose your price and your hours. See what your lessons could come to, and how to start.</p></div><div class="lctas"><a class="btn y" href="#tutors/teach">See how teaching works</a></div></div>`)) +
       L.sec('How it works', '', L.steps([['Find', 'Choose a tutor by subject, grade and how you want to learn, or ask all tutors at once.'], ['Ask', 'Send a request with good times. Students ask for online sessions; parents can also ask for in-person ones.'],
         ['Agree', 'When the tutor accepts, you write to each other in Supademy and agree on the details and the price.'], ['Review', 'After the sessions, leave a short review for other families.']])) +
-      L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Supademy team sees each tutor\'s Fayda ID in person and calls a reference. ID numbers are never stored.'],
+      L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Supademy team sees each tutor\'s official ID in person and calls a reference. ID numbers are never stored.'],
         ['users', 'Parents decide in person', 'Only a parent account can ask for an in-person session. Students ask for online ones.'], ['key', 'No home addresses', 'A request names only an area. Parents arrange in-person details by phone.'],
         ['message', 'Messages on Supademy', 'You write only after the tutor accepts. The Supademy team can read messages to keep children safe.'], ['file', 'A tutor agreement', 'Every tutor accepts the safety rules before they can be listed.'],
         ['flag', 'Report and pause', 'Report a profile at any time; the Supademy team can pause a tutor at once.']])) +
@@ -241,7 +241,7 @@ const steps = (t, R) => { const s = t ? t.status : 'draft';
   return [[!!t && t.headline && (t.subjects || []).length && (t.bio || '').length >= 40, 'Write your profile', 'A headline, your subjects, how you teach and a few sentences about you.', '#my/tutors/profile'],
     [!!t && !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), 'Accept the tutor agreement', 'The safety rules every tutor on Supademy follows.', '#my/tutors/profile#agree'],
     [['submitted', 'approved'].includes(s), 'Send it for checking', 'One button at the end of your profile.', '#my/tutors/profile'],
-    [s === 'approved', 'Meet the Supademy team', 'They check your Fayda ID in person and call one reference. Your ID number is never stored.', ''],
+    [s === 'approved', 'Meet the Supademy team', 'They check your official ID in person and call one reference. Your ID number is never stored.', ''],
     [s === 'approved' && t.listed, 'Families can find you', 'You get a notification for every request.', '#my/tutors/page']]; };
 const tutorOverview = async el => {
   el.innerHTML = D.head('My tutoring') + ui.loading;
@@ -293,9 +293,9 @@ add('profile', async el => {
     </div><div class="scol">
       ${D.panel('Preview', '<div class="tprev"></div><p class="muted small">This is how families see you in Find a tutor.</p>')}
       ${D.panel('Tutor agreement', `<div id="agree" class="trules"><div>${ui.richText(R.tutor_agreement)}</div></div>${agreed ? `<p class="okline">${ico('check')} You accepted it on ${E(ui.fmtDate(t.agreed_at))}.</p>` : '<button type="button" class="btn y sm agreeb">I accept the tutor agreement</button>'}`)}
-      ${D.panel('Checking', s === 'approved' ? `<p class="okline">${ico('check')} Listed. The Supademy team checked your ID and a reference.</p>` : s === 'submitted' ? '<p>The Supademy team will contact you to see your Fayda ID in person and call one reference. Your ID number is never stored.</p><button type="button" class="btn ghost sm wd">Take it back to change it</button>'
+      ${D.panel('Checking', s === 'approved' ? `<p class="okline">${ico('check')} Listed. The Supademy team checked your ID and a reference.</p>` : s === 'submitted' ? '<p>The Supademy team will contact you to see your official ID in person and call one reference. Your ID number is never stored.</p><button type="button" class="btn ghost sm wd">Take it back to change it</button>'
         : `${t.review_note && s === 'rejected' ? `<p class="badbox">${E(t.review_note)}</p>` : ''}<p>First, a quick subject check, a short sample and a safety question: <a href="#my/tutors/recruit">${recruitReady ? 'See your answers' : 'Start now'}</a>${recruitReady ? ` <span class="okline">${ico('check')} Done</span>` : ''}</p>
-        <p>When your profile is ready and you accepted the agreement, send it to the Supademy team. They check your Fayda ID in person and one reference before families can see you.</p><button type="button" class="btn y sm subm" ${agreed && recruitReady ? '' : 'disabled'}>Send for checking</button>${!agreed ? '<p class="muted small">Accept the agreement first.</p>' : !recruitReady ? '<p class="muted small">Finish the subject check and sample first.</p>' : ''}`)}
+        <p>When your profile is ready and you accepted the agreement, send it to the Supademy team. They check your official ID in person and one reference before families can see you.</p><button type="button" class="btn y sm subm" ${agreed && recruitReady ? '' : 'disabled'}>Send for checking</button>${!agreed ? '<p class="muted small">Accept the agreement first.</p>' : !recruitReady ? '<p class="muted small">Finish the subject check and sample first.</p>' : ''}`)}
     </div></div><div class="row end sticky-save"><p class="formmsg" aria-live="polite"></p><button class="btn y">Save</button></div></form>`;
   const f = el.querySelector('.tform'), all = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
   const fields = () => { const av = {}; all('av').forEach(x => { const [d, sl] = x.split(':'); (av[d] = av[d] || []).push(sl); });
@@ -426,15 +426,15 @@ add('safety', async el => {
 let afilter = 'submitted';
 const adminTutors = async el => {
   if (!ui.isAdmin()) { el.innerHTML = D.head('Not available'); return; }
-  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their Fayda ID in person and one reference. Never write an ID number here.') + ui.loading;
+  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their official ID in person and one reference. Never write an ID number here.') + ui.loading;
   const [list, R] = await Promise.all([safe(() => store().listTutorProfiles(), []), rules()]);
   const F = [['submitted', 'Waiting'], ['approved', 'Listed'], ['rejected', 'Needs changes'], ['suspended', 'Paused'], ['draft', 'Drafts']];
-  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their Fayda ID in person and one reference. Never write an ID number here.') +
+  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their official ID in person and one reference. Never write an ID number here.') +
     `<div class="tabs" role="tablist">${F.map(([k, l]) => `<button role="tab" data-f="${k}" class="${k === afilter ? 'on' : ''}">${l} <span class="badge">${list.filter(t => t.status === k).length}</span></button>`).join('')}</div>
     <div class="alist">${list.filter(t => t.status === afilter).map(t => `<article class="treq" data-id="${E(t.user_id)}"><header><div class="row">${photo(t, 'tphoto sm')}<div><b>${E(t.full_name)}</b> <small class="muted">${E(t.username)}</small><br><small>${E(t.headline)}</small></div></div>${D.chip((PSTATUS[t.status] || [t.status])[0], (PSTATUS[t.status] || [])[1] || '')}</header>
       <p class="tchips">${(t.subjects || []).map(s => `<span>${E(subjName(s))}</span>`).join('')}</p><p class="muted small">${modesHTML(t)}${t.submitted_at ? ' · sent ' + E(D.ago(t.submitted_at)) : ''}${t.agreed_at ? ' · agreement accepted' : ' · agreement not accepted'}</p>
       ${t.channel_url || (t.videos || []).length ? `<p class="small">${ico('video')} YouTube: ${[t.channel_url && `<a href="${E(STEM.youtube.channel(t.channel_url))}" target="_blank" rel="noopener">channel ↗</a>`, ...(t.videos || []).map((v, i) => `<a href="https://www.youtube.com/watch?v=${E(v.id)}" target="_blank" rel="noopener">${E(v.title || 'video ' + (i + 1))} ↗</a>`)].filter(Boolean).join(', ')}</p>` : ''}
-      <div class="acheck"><label class="check"><input type="checkbox" class="idc" ${t.id_checked ? 'checked' : ''}> I saw their Fayda ID in person, and it matches the name</label>
+      <div class="acheck"><label class="check"><input type="checkbox" class="idc" ${t.id_checked ? 'checked' : ''}> I saw their official ID in person, and it matches the name</label>
         <label class="check"><input type="checkbox" class="rfc" ${t.reference_checked ? 'checked' : ''}> I called a reference (a school, an employer or a family they taught)</label>
         <label>Note to the tutor <small class="muted">(they see it)</small><input class="rnote" maxlength="1000" value="${E(t.review_note || '')}"></label></div>
       <div class="row"><a class="btn ghost sm" href="#tutor/${E(t.username)}">See the profile</a>${t.status !== 'approved' ? '<button class="btn y sm ap">List the tutor</button>' : ''}${['submitted', 'approved'].includes(t.status) ? '<button class="btn ghost sm rj">Needs changes</button>' : ''}${t.status === 'approved' ? '<button class="btn ghost sm sp">Pause</button>' : ''}<button class="btn ghost sm sv">Save the checks</button>${t.subject_check || t.sample_kind || t.safety_answer ? '<button type="button" class="btn ghost sm recb">Recruiting</button>' : ''}</div>
