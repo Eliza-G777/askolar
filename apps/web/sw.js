@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "069a411188";
+const VERSION = "a4519cda25";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -63,6 +63,7 @@ const FILES = [
  "/assets/js/lang/teach-words.js",
  "/assets/js/lang/timetable-words.js",
  "/assets/js/lang/today-words.js",
+ "/assets/js/lang/try-words.js",
  "/assets/js/live.js",
  "/assets/js/logos.js",
  "/assets/js/look.js",
@@ -230,6 +231,7 @@ const FILES = [
  "/assets/js/space/telegram.js",
  "/assets/js/space/timetable.js",
  "/assets/js/space/today.js",
+ "/assets/js/space/try.js",
  "/assets/js/space/tutor-courses.js",
  "/assets/js/space/tutor-match.js",
  "/assets/js/space/tutors.js",
@@ -311,6 +313,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
+    // /try is the sample school: always from the network, never saved, and never answered with the real app (nor the real app's pages with it)
+    if (/^\/try(\.html|\/)?$/.test(url.pathname)) { e.respondWith(fetch(req, { cache: 'no-cache' }).catch(() => Response.redirect('/', 302))); return; }
     if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html' && !APP(url.pathname)) {
       e.respondWith(fetch(req).catch(() => { const own = PAGES[url.pathname.replace(/\/?$/, '/')]; return typeof own === 'string' ? Response.redirect('/#' + own, 302) : caches.match('/index.html'); })); return;
     }
