@@ -12,6 +12,7 @@ Object.assign(process.env, { SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_S
 globalThis.sent = []; globalThis.says = 'A force is a push.'; let taken = 0, left = true;
 globalThis.fetch = async u => { u = String(u); const say = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
   if (u.includes('/auth/v1/user')) return say({ id: 'u1' });
+  if (u.includes('/rpc/privacy_of')) return say({ code: 'PGRST202' }, 404);   // a database without the privacy centre
   if (u.includes('/rpc/ai_take')) { taken++; return say(left ? { allowed: true, used: taken, limit: 20 } : { allowed: false, reason: 'limit', limit: 20 }); }
   if (u.includes('/profiles')) return say([{ id: 'u1', full_name: 'Test Student', role: 'student', grade: '9' }]);
   return say([]); };

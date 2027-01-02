@@ -25,6 +25,14 @@ const QS = '{"questions":[{"question":"2+2?","options":["3","4"],"answer":1,"exp
 for (const r of ['teacher', 'admin', 'educator', 'tutor']) { role = r; says = QS; const a = await ask({ mode: 'questions', topic: 'adding', count: 1 }); check(a.status === 200 && a.questions.length === 1, `a ${r} can write questions with AI`); }
 for (const r of ['student', 'parent', 'pending']) { role = r; check((await ask({ mode: 'questions', topic: 'adding' })).status === 403 && !sent.length, `a ${r} cannot`); }
 
+// every kind of question
+role = 'tutor'; says = JSON.stringify({ questions: [{ kind: 'number', question: 'g?', points: 2, spec: { value: 9.8, unit: 'm/s²', units: ['N/kg'] }, unsure: 'the place' }, { kind: 'order', question: 'Order', spec: { items: ['a', 'b'] } }, { kind: 'match', question: 'Pairs', spec: { pairs: [['a', '1'], ['b', 2], ['c']] } },
+  { kind: 'lab', question: 'Read', spec: { lab_id: 'not-a-lab', value: '2' } }, { kind: 'lab', question: 'Read', spec: { lab_id: 'pendulum', value: '2', steps: 'Set 1 m' } }, { kind: 'label', question: 'Name', spec: { picture: 'A leaf', points: [{ label: 'vein' }, { label: 'stalk' }] } }, { kind: 'essay', question: 'x' }, 'text', null, { kind: 'code', question: 'Area', spec: { tests: 'assert 1' } }] });
+let qa = await ask({ mode: 'questions', topic: 'forces', count: 99, kinds: ['number', 'lab', 'order', 'match', 'label', 'code', 'constructor'], labs: [['pendulum', 'Pendulum'], ['Bad id!', 'x']], lang_ui: 'sw' });
+check(qa.questions.map(q => q.kind).join() === 'number,match,lab,label,code' && qa.questions[0].spec.value === '9.8' && qa.questions[0].unsure === 'the place' && qa.questions[1].spec.pairs.length === 2, 'the AI writes other kinds; broken ones and labs that do not exist are left out');
+{ const p = sent[0].messages[0].content; check(p.includes('Write 15 ') && p.includes('in Swahili') && p.includes('pendulum: Pendulum') && !p.includes('Bad id') && !p.includes('"kind":"short"'), 'it is asked for the chosen kinds, labs and language'); }
+says = 'no json'; check((await ask({ mode: 'questions', topic: 'x' })).status === 502, 'an answer that cannot be read says so');
+
 // languages
 says = 'Fine.'; role = 'student';
 for (const [l, name] of [['am', 'Amharic'], ['om', 'Afaan Oromoo'], ['sw', 'Swahili']]) { await ask({ mode: 'tutor', messages: user('Why is the sky blue?'), lang: l }); check(sent[0].system.includes(`reply in ${name}`), `the chosen language is asked for: ${name}`); }

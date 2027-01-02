@@ -9,13 +9,20 @@ const SOLVE = {
 };
 const QUIZ = [{ question: 'What does speed tell us?', options: ['How far something goes in a time', 'How heavy something is', 'How hot something is', 'How long a road is'], answer: 0, why: 'Speed is distance divided by time.' },
   { question: 'A boat goes 30 km in 3 hours. What is its speed?', options: ['90 km/h', '10 km/h', '27 km/h', '33 km/h'], answer: 1, why: '30 km ÷ 3 h = 10 km/h.' }];
+const QUESTIONS = [...QUIZ.map(q => ({ kind: 'choice', question: q.question, options: q.options, answer: q.answer, points: 1, explanation: q.why })),
+  { kind: 'number', question: 'A train goes 180 km in 2 hours. What is its speed?', points: 2, explanation: '180 km ÷ 2 h = 90 km/h.', spec: { value: '90', margin: '0', unit: 'km/h', units: ['kmh'] } },
+  { kind: 'short', question: 'Why does a car use more fuel in a town than on an open road?', points: 2, explanation: '', spec: { model: 'It stops and starts often, and every start needs energy.', accept: [] }, unsure: 'This depends on the car and its speed.' },
+  { kind: 'order', question: 'Put in order, the slowest first', points: 3, explanation: 'Walking is about 5 km/h, a bicycle 15, a bus 60 and a plane 800.', spec: { items: ['Walking', 'Bicycle', 'Bus', 'Plane'] } },
+  { kind: 'match', question: 'Match the quantity with its unit', points: 3, explanation: '', spec: { pairs: [['Distance', 'km'], ['Time', 'h'], ['Speed', 'km/h']], extra: ['kg'] } },
+  { kind: 'label', question: 'Name the numbered parts', points: 2, explanation: '', spec: { picture: 'A bicycle from the side', points: [{ label: 'Wheel' }, { label: 'Pedal' }], extra: [] } },
+  { kind: 'code', question: 'Write speed(d, t), which gives the distance divided by the time', points: 5, explanation: '', spec: { language: 'python', starter: 'def speed(d, t):\n    pass', tests: 'assert speed(120, 2) == 60, "120 km in 2 h"', solution: 'def speed(d, t):\n    return d / t' } }];
 STEM.sampleParts = STEM.sampleParts || {};
 STEM.sampleAI = async body => {
   const own = STEM.sampleParts[body.mode]; if (own) return own(body);
   if (body.mode === 'studio' && body.tool === 'solve') return { reply: SOLVE[body.step] || SOLVE.hint, step: SOLVE[body.step] ? body.step : 'hint' };
   if (body.mode === 'studio' && body.tool === 'flashcards') return { cards: [{ front: 'Speed', back: 'Distance divided by time' }, { front: 'Unit of speed', back: 'Kilometres per hour or metres per second' }] };
   if (body.mode === 'studio' && body.tool === 'quiz') return { questions: QUIZ };
-  if (body.mode === 'questions') return { questions: QUIZ.map(q => ({ question: q.question, options: q.options, answer: q.answer, points: 1, explanation: q.why })) };
+  if (body.mode === 'questions') { const pool = QUESTIONS.filter(q => !body.kinds || body.kinds.includes(q.kind)); return { questions: (pool.length ? pool : QUESTIONS).slice(0, body.count || 6).map(q => JSON.parse(JSON.stringify(q))) }; }
   return { reply: 'This is a saved example, not a real answer. On the live site the AI answers: “' + last(body).replace(/[*`]/g, '') + '”' };
 };
 })();

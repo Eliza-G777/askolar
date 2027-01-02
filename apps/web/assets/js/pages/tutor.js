@@ -95,6 +95,6 @@ STEM.tutor = {
 };
 
 // The teaching code that most visits never need, loaded by name with its words: STEM.teach('questions', 'ai-course')
-STEM.teach = async (...files) => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/teach-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/store-teach.js'); STEM.teachStore(); for (const f of files) await STEM.loadScript(`assets/js/space/${f}.js`); };
+STEM.teach = async (...files) => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/teach-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/store-teach.js'); STEM.teachStore(); for (const f of files) await STEM.loadScript(`assets/js/space/${f}.js`); STEM.teachStore(); };
 STEM.pages.push({ name: 'ai', match: r => r === 'ai' ? {} : null, roles: ['student', 'teacher', 'admin', 'educator', 'tutor'], async render(el) { if (!STEM.aiPage) { el.innerHTML = ui.loading; await STEM.teach(); await STEM.loadScript('assets/js/pages/studio.js'); } await STEM.aiPage(el); } });
 })();

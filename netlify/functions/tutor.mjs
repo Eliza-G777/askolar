@@ -4,7 +4,7 @@
 // POST /api/tutor   Authorization: Bearer <Supabase access token>
 //   { mode: "tutor",     subject_id, lab_id?, context?, messages, lang }      → { reply, used, limit }
 //   { mode: "code",      subject_id, lab_id?, code, output, question?, lang } → { reply, used, limit }
-//   { mode: "questions", subject_id, topic, count, grade }  (people who teach) → { questions }
+//   { mode: "questions", subject_id, topic, count, grade, kinds?, labs?, lang_ui? }  (people who teach) → { questions }   kinds as in space/questions.js
 //   { mode: "studio",    tool, model, messages, lang, subject_id?, step? }    → { reply | cards | questions, model, step? }   step: hint | method | answer, for the step-by-step helper
 //   { mode: "read",      task, text, head?, title?, caption?, image?, question?, lang, subject_id? } → { reply } or { hook, ask }  (the book reader)
 //   { mode: "models" }                                                        → { models }  (free, no quota)
@@ -150,6 +150,36 @@ async function callModel({ provider, model }, system, messages, max, image = '')
   throw new Error('Unknown provider ' + provider);
 }
 
+/* ---------- Questions of every kind (the shapes of assets/js/space/questions.js) ---------- */
+const QUESTION_KINDS = {
+  choice: '{"kind":"choice","question":"...","options":["...","...","...","..."],"answer":0,"points":1,"explanation":"one sentence"} : 4 options, exactly one is right; answer is its index (0–3); vary its position',
+  number: '{"kind":"number","question":"...","points":2,"spec":{"value":"9.8","margin":"0.1","unit":"m/s²","units":["m/s2","N/kg"]},"explanation":"..."} : calculate the value yourself, step by step, before writing it; margin is how far off still counts; unit "" when there is none',
+  short: '{"kind":"short","question":"...","points":2,"spec":{"model":"a good answer in 1–2 sentences","accept":["exact words that are right at once"]},"explanation":"..."} : accept only for one-word answers, else []',
+  order: '{"kind":"order","question":"Put ... in order, ... first","points":3,"spec":{"items":["first","second","third","fourth"]},"explanation":"..."} : 3 to 7 items, written in the RIGHT order, and only one order is right',
+  match: '{"kind":"match","question":"...","points":3,"spec":{"pairs":[["left","right"],["left","right"],["left","right"]],"extra":["a word that fits nowhere"]},"explanation":"..."} : 3 to 6 pairs; no two rights may fit the same left',
+  label: '{"kind":"label","question":"Name the numbered places","points":3,"spec":{"picture":"what the picture has to show","points":[{"label":"name of a place"},{"label":"..."}],"extra":[]},"explanation":""} : the teacher adds the picture, you only say what it should show',
+  lab: '{"kind":"lab","question":"...","points":2,"spec":{"lab_id":"an id from the list of labs","steps":"what to set and what to read","value":"2.0","margin":"0.1","unit":"s"},"explanation":"..."} : only a lab from the list; only a value that follows from the laws of the subject with the settings you name',
+  code: '{"kind":"code","question":"...","points":5,"spec":{"language":"python","starter":"def area(w, h):\\n    pass","tests":"assert area(2, 3) == 6, \\"2 by 3\\"\\nassert area(0, 5) == 0, \\"nothing\\"","solution":"def area(w, h):\\n    return w * h"},"explanation":"..."} : 2 to 5 checks, one in each line; the solution passes all of them'
+};
+const labList = l => (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && /^[a-z0-9][a-z0-9-]{1,60}$/.test(x[0])).slice(0, 80).map(x => [x[0], clip(x[1], 90)]);
+const questionRules = (kinds, labs) => `Use these kinds, mixed${kinds.length > 1 ? ' and each at least once if the number allows' : ''}. Each question is one JSON object in exactly this shape:\n${kinds.map(k => '- ' + QUESTION_KINDS[k]).join('\n')}
+Mix easy and harder questions. Every fact and every calculation must be correct. If you are not fully sure of a fact, add "unsure":"what to check" to that question. Never use names of real people as examples of students.${kinds.includes('lab') && labs.length ? `\nThe labs (id: title): ${labs.map(l => l.join(': ')).join('; ')}` : ''}`;
+// only what a page can use is let through; whether it is complete is decided by the editor, which shows the teacher what is missing
+const cleanQuestion = (q, labs = []) => {
+  if (!q || typeof q !== 'object' || typeof q.question !== 'string' || !q.question.trim()) return null;
+  const kind = Object.hasOwn(QUESTION_KINDS, q.kind) ? q.kind : Array.isArray(q.options) ? 'choice' : ''; if (!kind) return null;
+  const s = q.spec && typeof q.spec === 'object' ? q.spec : {}, strs = (a, n, len) => (Array.isArray(a) ? a : []).filter(x => ['string', 'number'].includes(typeof x) && String(x).trim()).slice(0, n).map(x => clip(x, len)), str = (v, n) => ['string', 'number'].includes(typeof v) ? clip(v, n) : '';
+  const out = { kind, question: clip(q.question.trim(), 1200), options: [], answer: 0, points: Math.min(Math.max(Math.round(+q.points) || 1, 1), 20), explanation: str(q.explanation || q.why, 500), spec: {} };
+  if (typeof q.unsure === 'string' && q.unsure.trim()) out.unsure = clip(q.unsure, 300);
+  if (kind === 'choice') { out.options = strs(q.options, 6, 300); out.answer = q.answer; return out.options.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < out.options.length ? out : null; }
+  if (kind === 'number' || kind === 'lab') { out.spec = { value: str(s.value, 40), margin: str(s.margin, 40), unit: str(s.unit, 20), units: strs(s.units, 6, 20) }; if (!/\d/.test(out.spec.value)) return null; if (kind === 'lab') { if (!labs.some(l => l[0] === s.lab_id)) return null; Object.assign(out.spec, { lab_id: s.lab_id, steps: str(s.steps, 600) }); } return out; }
+  if (kind === 'short') { out.spec = { model: str(s.model, 1000), accept: strs(s.accept, 10, 200) }; return out.spec.model || out.spec.accept.length ? out : null; }
+  if (kind === 'order') { out.spec = { items: strs(s.items, 10, 200) }; return out.spec.items.length >= 3 ? out : null; }
+  if (kind === 'match') { out.spec = { pairs: (Array.isArray(s.pairs) ? s.pairs : []).filter(p => Array.isArray(p) && p.length >= 2 && str(p[0], 9).trim() && str(p[1], 9).trim()).slice(0, 10).map(p => [str(p[0], 200), str(p[1], 200)]), extra: strs(s.extra, 4, 200) }; return out.spec.pairs.length >= 2 ? out : null; }
+  if (kind === 'label') { out.spec = { picture: str(s.picture, 300), points: (Array.isArray(s.points) ? s.points : []).map(p => ({ label: str(p && p.label, 100) })).filter(p => p.label.trim()).slice(0, 12), extra: strs(s.extra, 4, 100) }; return out.spec.points.length >= 2 ? out : null; }
+  out.spec = { language: s.language === 'javascript' ? 'javascript' : 'python', starter: str(s.starter, 4000), tests: str(s.tests, 4000), solution: str(s.solution, 6000) }; return out;
+};
+
 const parseJSON = t => { const a = t.indexOf('{'), b = t.lastIndexOf('}'); return JSON.parse(t.slice(a, b + 1)); };
 const cleanMessages = list => {
   const m = (Array.isArray(list) ? list : []).slice(-12).filter(x => x && (x.role === 'user' || x.role === 'assistant') && x.content)
@@ -234,14 +264,15 @@ const handler = async (req) => {
 
   try {
     if (mode === 'questions') {
-      const count = Math.min(Math.max(parseInt(body.count, 10) || 5, 1), 15);
-      const prompt = `Write ${count} multiple-choice exam questions for ${clip(body.grade, 30) || 'grade 9–12'} students on: ${clip(body.topic, 300)} (subject: ${subject ? subject.name : 'science'}).
-Each question has 4 options and exactly one correct answer. Mix easy and harder questions. Use clear, simple English; facts must be correct.
-Reply with JSON only: {"questions":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"one sentence"}]} where answer is the index (0–3) of the correct option; vary its position.`;
-      const t = await callModel(chosen, 'You write accurate school exam questions. Output valid JSON only.', [{ role: 'user', content: prompt }], 3000);
+      const count = Math.min(Math.max(parseInt(body.count, 10) || 5, 1), 15), kinds = [...new Set(Array.isArray(body.kinds) ? body.kinds.filter(k => Object.hasOwn(QUESTION_KINDS, k)) : [])], labs = labList(body.labs);
+      const use = (kinds.length ? kinds : ['choice']).filter(k => k !== 'lab' || labs.length); if (!use.length) return json({ error: 'Choose at least one kind of question.' }, 400);
+      const prompt = `Write ${count} exam questions for ${clip(body.grade, 30) || 'grade 9–12'} students on: ${clip(body.topic, 300)}${subject ? ` (subject: ${subject.name})` : ''}.
+${questionRules(use, labs)}
+Write the questions in ${Object.hasOwn(NAMES, body.lang_ui) ? NAMES[body.lang_ui] : 'clear, simple English'}.
+Reply with JSON only: {"questions":[ ... ]}`;
+      const t = await callModel(chosen, 'You write accurate school exam questions. Output valid JSON only.', [{ role: 'user', content: prompt }], 1200 + count * 260);
       let qs; try { qs = parseJSON(t).questions || []; } catch { return json({ error: 'The AI answer could not be read. Please try again.' }, 502); }
-      qs = qs.filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)
-        .map(q => ({ question: clip(q.question, 600), options: q.options.slice(0, 6).map(o => clip(o, 200)), answer: q.answer, points: 1, explanation: clip(q.explanation, 300) }));
+      qs = (Array.isArray(qs) ? qs : []).map(q => cleanQuestion(q, labs)).filter(Boolean).slice(0, 15);
       return json({ questions: qs, used: quota.used, limit: quota.limit, model: chosen.label });
     }
 

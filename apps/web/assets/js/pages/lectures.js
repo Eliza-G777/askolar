@@ -139,6 +139,7 @@ STEM.pages.push({
         ${l.takeaways ? `<section class="lhcard lhkey"><h3>${ico('star')} Key points</h3><div class="lhmd">${md(l.takeaways)}</div></section>` : ''}
         ${lab || exam ? `<div class="lhlinks">${lab ? `<a class="linkcard lablink" href="#${E(lab.id)}" style="--c:${E(subj(lab.subject_id).color)}"><small>Lab for this lecture</small><b>${E(lab.title)}</b><span>Open the lab →</span></a>` : ''}${exam ? `<a class="linkcard" href="#exam-${E(exam.id)}" style="--c:#5a3fa8"><small>Check your understanding</small><b>${E(exam.title)}</b><span>Take the quiz →</span></a>` : ''}</div>` : ''}
         ${lab && STEM.state.user ? '<div class="labres"></div>' : ''}
+        <section class="lqbox" hidden></section>
         ${resources(l.resources)}
         <section class="lhcard lhqa"><div class="row between"><h3>${ico('message')} Questions and answers</h3><button class="btn ghost sm qarefresh">Refresh</button></div>
           <form class="lhask"><textarea name="q" rows="2" maxlength="2000" placeholder="${edit ? 'Post a question for the class, or answer below' : 'Ask about this lecture. Your classmates can see it; your teacher answers.'}" aria-label="Your question"></textarea><button class="btn y sm">Ask</button></form>
@@ -156,6 +157,8 @@ STEM.pages.push({
     // the lab: remember the lecture it was opened from, so what the student finds can be saved to it
     const labLink = el.querySelector('.lablink'); if (labLink) labLink.addEventListener('click', () => { try { sessionStorage.setItem('askolarLabFor', JSON.stringify({ lab: l.lab_id, lesson: lid, course: cid, title: l.title })); } catch (e) {} });
     const labBox = el.querySelector('.labres'); if (labBox) STEM.loadScript('assets/js/space/lab-results.js').then(() => STEM.labResults.lesson(labBox, { lessonId: lid, title: l.title, staff: edit })).catch(() => {});
+    // questions of every kind inside the lesson (space/lesson-questions.js)
+    const lq = el.querySelector('.lqbox'); if (STEM.state.user) STEM.teach('questions', 'store-questions', 'lesson-questions').then(() => { if (!lq.isConnected) return; lq.hidden = false; return STEM.questionSet(lq, { lesson: lid, edit, about: () => ({ subject_id: c.subject_id, grade: c.grade, topic: l.title }) }); }).catch(() => { lq.hidden = true; });
     if (STEM.studio) STEM.studio.lessonExtras(el.querySelector('.stdbox'), { lid, cid, edit, title: l.title });
     // Focus: only the lecture; notes and questions stay under it. Remembered in this browser; Esc leaves it.
     const fb = el.querySelector('.lhfocusb'), fset = on => { document.body.classList.toggle('lhfocus', on); fb.setAttribute('aria-pressed', on); fb.lastChild.textContent = on ? ' Leave focus' : ' Focus'; try { sessionStorage.setItem('askolarFocus', on ? '1' : ''); } catch (e) {} };
