@@ -129,7 +129,7 @@ reset role;
 -- a later migration adds to next_up and others: put the newest versions back, so later tests see them
 \i supabase/migrations/20270106120000_askolar_tutor_parent_ok.sql
 -- a still later migration adds a third argument to answer_child_tutor_request: put that version back too
-\i supabase/migrations/20270225120000_supademy_tutor_lesson_brief.sql
+\i supabase/migrations/20270226120000_supademy_tutor_lesson_brief.sql
 -- clean up
 delete from public.tutor_requests where subject = 'Maths' and agreed_at > now() - interval '1 hour' and requester_id in (select id from profiles where username = 'nu_stu');
 delete from public.courses where title in ('NU course', 'NU other course');

@@ -210,7 +210,7 @@ do $$ begin if (select count(*) from public.notification_templates where templat
 \i supabase/migrations/20270106120000_askolar_tutor_parent_ok.sql
 \i supabase/migrations/20270107120000_askolar_parent_marks.sql
 -- a still later migration adds a third argument to answer_child_tutor_request: put that version back too
-\i supabase/migrations/20270225120000_supademy_tutor_lesson_brief.sql
+\i supabase/migrations/20270226120000_supademy_tutor_lesson_brief.sql
 do $$ begin
   if (select count(*) from public.notification_templates where template in ('assignment_marked', 'handoff_computer')) <> 8 then raise exception 'TEST FAILED: running the migration again changed the seed texts'; end if;
   if coalesce((select value from public.app_settings where key = 'push_enabled'), 'null'::jsonb) <> 'false'::jsonb then raise exception 'TEST FAILED: running the migration again changed the push switch'; end if;

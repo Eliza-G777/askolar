@@ -77,6 +77,7 @@ export interface Tables {
   lesson_boards: { lesson_id: string; session: string; data: Json; saved_by: string | null; saved_at: string };
   lesson_items: { id: string; lesson_id: string; kind: string; ref: string; title: string; position: number; created_at: string };
   lesson_progress: { user_id: string; lesson_id: string; course_id: string; completed_at: string };
+  lesson_reports: { id: string; request_id: string; tutor_id: string; did: string; went: string; practice: string; next: string; created_at: string };
   lesson_rooms: { lesson_id: string; course_id: string; room: string; started_at: string; started_by: string | null; ended_at: string | null };
   lessons: { id: string; course_id: string; position: number; title: string; body: string; video_url: string; resources: string; lab_id: string; exam_id: string | null; minutes: number; unit_id: string | null; kind: string; slides_url: string; slides: string; transcript: string; takeaways: string; scheduled_at: string | null; release_at: string | null; lecturer_id: string | null; room: string; free_preview: boolean };
   library_books: { id: string; country: string; kind: string; subject: string; grade: string; title: string; lang: string; source: string; url: string | null; how: string; checked: string | null; note: string; position: number; published: boolean; created_at: string; added_by: string | null; status: string; file_path: string; review_note: string; created_day: string; read_url: string };

@@ -1622,6 +1622,29 @@
     "completed_at"
    ]
   },
+  "lesson_reports": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "request_id": "uuid",
+    "tutor_id": "uuid",
+    "did": "text",
+    "went": "text",
+    "practice": "text",
+    "next": "text",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "request_id",
+    "tutor_id",
+    "did",
+    "went",
+    "practice",
+    "next",
+    "created_at"
+   ]
+  },
   "lesson_rooms": {
    "kind": "table",
    "columns": {
