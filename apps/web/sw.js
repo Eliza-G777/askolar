@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "381d7caffb";
+const VERSION = "b8a727a59c";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -39,6 +39,7 @@ const FILES = [
  "/assets/js/lang/am-more.js",
  "/assets/js/lang/am-space.js",
  "/assets/js/lang/am.js",
+ "/assets/js/lang/arena-words.js",
  "/assets/js/lang/compete-words.js",
  "/assets/js/lang/fronts-words.js",
  "/assets/js/lang/lab-words-am.js",
@@ -125,7 +126,12 @@ const FILES = [
  "/assets/js/space/activity.js",
  "/assets/js/space/admin-home.js",
  "/assets/js/space/admin-space.js",
+ "/assets/js/space/arena-code.js",
+ "/assets/js/space/arena-edit.js",
+ "/assets/js/space/arena-home.js",
  "/assets/js/space/arena-org.js",
+ "/assets/js/space/arena-problems.js",
+ "/assets/js/space/arena-run.js",
  "/assets/js/space/arena.js",
  "/assets/js/space/books.js",
  "/assets/js/space/classroom-ui.js",
@@ -181,6 +187,7 @@ const FILES = [
  "/assets/js/space/slides.js",
  "/assets/js/space/staff-pages.js",
  "/assets/js/space/store-activity.js",
+ "/assets/js/space/store-arena-code.js",
  "/assets/js/space/store-arena.js",
  "/assets/js/space/store-books.js",
  "/assets/js/space/store-classroom.js",
