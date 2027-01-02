@@ -11,7 +11,8 @@ const ago = iso => { const s = (Date.now() - Date.parse(iso)) / 1000; if (s < 60
 const usable = () => STEM.state.user && STEM.store && typeof STEM.store.unreadCount === 'function' && STEM.store.mode !== 'unavailable';
 const btn = () => document.querySelector('#bellBtn .bell');
 const paint = () => { const b = btn(); if (!b) return; const c = b.querySelector('.count'); c.hidden = !count; c.textContent = count > 9 ? '9+' : String(count); b.setAttribute('aria-label', count ? `Notifications: ${count} new` : 'Notifications'); };
-const refresh = async () => { if (!usable()) return; try { count = await store().unreadCount(); paint(); } catch (e) { /* offline, or the database is not updated yet: keep quiet */ } };
+let lastAsk = 0;
+const refresh = async () => { if (!usable()) return; lastAsk = Date.now(); try { count = await store().unreadCount(); paint(); } catch (e) { /* offline, or the database is not updated yet: keep quiet */ } };
 STEM.bellRefresh = () => refresh();
 // How often the bell asks: every two minutes, more slowly (up to ten) while nothing new arrives. A little random
 // spread keeps thousands of open pages from asking at the same moment. When it finds something new, the page on
@@ -53,7 +54,8 @@ STEM.renderBell = () => {
   if (!usable()) { box.innerHTML = ''; stop(); return; }
   box.innerHTML = `<button class="bell" type="button" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${BELL}"/></svg><span class="count" hidden></span></button>`;
   btn().onclick = e => { e.stopPropagation(); panel ? close() : open(); };
-  refresh(); STEM.syncLanguage();
+  if (Date.now() - lastAsk > 3000) refresh(); else paint();   // the bar is drawn again when the second part of the site arrives: the number is still fresh
+  STEM.syncLanguage();
   wait = EVERY; schedule();
 };
 document.addEventListener('click', e => { if (panel && !e.target.closest('#bellBtn')) close(); });

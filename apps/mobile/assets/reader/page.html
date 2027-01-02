@@ -1409,6 +1409,8 @@ STEM.kept = name => {
   const key = `askolarKept:${(STEM.state.user || {}).id || 'guest'}:${name}`;
   return { get: () => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }, set: v => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }, clear: () => { try { localStorage.removeItem(key); } catch (e) {} } };
 };
+// The sections of the signed-in pages (#my/<app>/<section>). Made here, because the files that fill them do not all come at once (STEM.inside).
+STEM.appPages = {};
 /* Files on their way to the server. STEM.uploads.add(file, { bucket, folder, kind, label, after }) starts at once and gives { id, state, percent, path }.
    States: waiting, sending, paused, done, failed. This is only the door: the sending, the tray and the words are space/uploads.js, fetched with the first file
    and at the start of a visit that still has files to send. after: { do: name, … } is what happens once the file is there, also after a reload (U.when). */
@@ -1437,15 +1439,17 @@ STEM.uploads = (() => {
    not download it. It is fetched at once for somebody with a saved log-in, when the log-in page opens, and for a route that no page here knows.
    From the source everything is on the page already and done is true from the start. */
 STEM.inside = (() => {
-  const files = window.STEM_INSIDE || []; let going = null, wrapped = false, last = 0;
+  const files = window.STEM_INSIDE || [], then = []; let going = null, wrapped = false, last = 0;
   // pages keep the order of the source, whichever part they came with: the first page that matches a route is the one that draws it
   STEM.pageMark = n => { const P = STEM.pages || []; let front = true; P.forEach((p, i) => { if (p.no != null) { front = false; return; } p.no = front && P.some(x => x.no != null) ? -last : P.slice(i).some(x => x.no != null) ? P[i - 1].no : last; }); last = n; };
   const X = {
     done: !files.length,
     // what a visitor's page needs from it: a route of ours nobody has claimed yet, and the page of a tutor's course (its price and marks of trust)
     needs: r => /^tutor-course\//.test(r) || !(document.querySelector(`.view[data-view="${CSS.escape(r)}"]:not(#dyn)`) || STEM.pages.some(p => { try { return p.match(r); } catch (e) { return false; } })),
+    // work of a first file that builds on something from this part: now when everything is here, otherwise as soon as it is
+    after: f => { if (X.done) f(); else then.push(f); },
     load: () => X.done ? Promise.resolve() : going || (going = Promise.all(files.map(f => STEM.loadScript(f))).then(() => {
-      STEM.pageMark(0); STEM.pages.sort((a, b) => a.no - b.no); X.done = true;
+      STEM.pageMark(0); STEM.pages.sort((a, b) => a.no - b.no); then.splice(0).forEach(f => f()); X.done = true;
       if (STEM.state.user) { STEM.renderNav(); if (STEM.offline) STEM.offline.flush(); }
     }, e => { going = null; throw e; })),
     // before a page is drawn (app.js). false: the page could not be fetched
