@@ -22,7 +22,7 @@ AppBar labBar(BuildContext context, String title) {
   final guide = context.dependOnInheritedWidgetOfExactType<LabGuide>();
   final open = guide?.open;
   return AppBar(
-    title: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(title)),
+    title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, height: 1.1)),
     actions: [
       if (open != null) TextButton.icon(key: const Key('lab-guide'), onPressed: open, icon: const Icon(Icons.science_outlined, size: 18), label: Text(guide!.label)),
     ],
