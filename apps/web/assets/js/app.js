@@ -234,7 +234,7 @@ STEM.route = async (opts = {}) => {
   let title = '';
   if (fixed) {
     fixed.classList.add('on');
-    if (r === 'home') renderNews('#homeNews', 2);
+    if (r === 'home') { renderNews('#homeNews', 2); STEM.loadScript('assets/js/space/first-minute.js').then(() => STEM.firstMinute(fixed)).catch(e => console.warn('first minute', e)); }
     if (r === 'club') renderNews('#allNews', 50);
     title = r === 'home' ? '' : r[0].toUpperCase() + r.slice(1);
   } else {

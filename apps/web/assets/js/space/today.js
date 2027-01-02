@@ -74,7 +74,7 @@ async function view(el, { rest } = {}) {
     box.innerHTML = `${back}<div class="panel"><div class="pbody"><h3>Today's puzzle</h3><p class="tdq">What number comes next?</p><p class="tdq" data-noi18n><b>${p.seq.join(', ')}, ?</b></p><div class="tdo">${p.opts.map(o => `<button type="button" class="btn ghost" data-o="${o}" data-noi18n>${o}</button>`).join('')}</div><p class="tdw" role="status" aria-live="polite"></p></div></div>`;
     box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const ok = +b.dataset.o === p.ans; box.querySelectorAll('[data-o]').forEach(x => { x.disabled = true; if (+x.dataset.o === p.ans) x.classList.add('right'); });
       box.querySelector('.tdw').innerHTML = `<b>${ok ? 'Right!' : 'Not this time.'}</b> The next number is <span data-noi18n>${p.ans}</span>. ${E(p.why)}`; api().mark('puzzle').catch(() => {}); }); return; }
-  box.innerHTML = `<section class="td" style="border:0;padding:0">${list(t)}${end(t)}</section>`;
+  box.innerHTML = `<section class="td">${list(t)}${end(t)}</section>`;
 }
 STEM.today = { card, view, puzzle };
 STEM.todayPage = view;

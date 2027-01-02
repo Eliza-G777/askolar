@@ -254,7 +254,6 @@ article.sim .simbody:empty{min-height:480px;border-radius:12px;background:var(--
 @media(max-width:560px){.lfloat{padding:7px 10px;gap:8px}}
 @media(prefers-reduced-motion:reduce){.lfloat{animation:none}}
 /* ---------- The home page ---------- */
-/* a phone that turns through five screens, 4 s each: a lab of physics, of maths and of biology, then Learn, then Tutors. The headline turns with it. A tap on a name keeps that screen; no script */
 /* drawn as an iPhone: 19.5 to 9, a metal edge, side buttons, the camera island and the line at the foot; its notices float beside it */
 .device{position:relative;z-index:1;width:min(312px,84%);aspect-ratio:9/18.4;margin:0 auto;border-radius:50px;padding:5px;--e:color-mix(in srgb,var(--ink) 15%,var(--bg));background:color-mix(in srgb,var(--ink) 7%,var(--bg));box-shadow:0 0 0 1.5px var(--e),var(--sh3)}
 .device::before,.device::after{content:"";position:absolute;z-index:-1;width:4px;border-radius:2px;background:var(--e)}
@@ -282,30 +281,28 @@ article.sim .simbody:empty{min-height:480px;border-radius:12px;background:var(--
 .phsub label{position:relative;isolation:isolate;min-height:44px;display:grid;place-items:center;font-size:13.5px;font-weight:600;cursor:pointer}
 .phsub i{position:absolute;z-index:-1;inset:0;border-radius:10px;background:var(--panel);box-shadow:0 1px 4px rgba(16,26,58,.16)}
 .phdock{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 8px 22px;padding:9px 2px 8px;border-radius:24px;background:var(--panel);box-shadow:0 4px 16px rgba(16,26,58,.12)}.phdock::after{content:"";position:absolute;left:50%;bottom:-14px;width:108px;height:4px;margin-left:-54px;border-radius:3px;background:var(--ink)}.phdock>*{display:grid;justify-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--mut)}.phdock b{font:inherit}.phdock svg{width:21px;height:21px}.phdock label{cursor:pointer;animation:dock 20s infinite;animation-delay:calc(var(--i)*4s)}.phdock .l{animation:docks 20s infinite}@keyframes dock{0%,19%{color:var(--ac)}20%,100%{color:var(--mut)}}@keyframes docks{0%,59%{color:var(--ac)}60%,100%{color:var(--mut)}}
-.lhero:has(.device:is(:hover,:focus-within)) :is(.phpage,.phsl,.phsub i,.phdock label,.hlines>*){animation-play-state:paused}
-.psr:checked~.dscreen :is(.phpage,.phsl,.phsub i,.phdock label),.lhero:has(.psr:checked) :is(.hlines>*){animation:none}
+.device:is(:hover,:focus-within) :is(.phpage,.phsl,.phsub i,.phdock label){animation-play-state:paused}
+.psr:checked~.dscreen :is(.phpage,.phsl,.phsub i,.phdock label){animation:none}
 :is(#ps1,#ps2,#ps3):checked~.dscreen .phpage.l,#ps1:checked~.dscreen [style="--i:0"],#ps2:checked~.dscreen [style="--i:1"],#ps3:checked~.dscreen [style="--i:2"],#ps4:checked~.dscreen [style="--i:3"],#ps5:checked~.dscreen [style="--i:4"]{opacity:1;visibility:visible}:is(#ps1,#ps2,#ps3):checked~.dscreen .phdock .l,#ps4:checked~.dscreen [for=ps4],#ps5:checked~.dscreen [for=ps5]{color:var(--ac)}
 #ps1:focus-visible~.dscreen [for=ps1],#ps2:focus-visible~.dscreen [for=ps2],#ps3:focus-visible~.dscreen [for=ps3],#ps4:focus-visible~.dscreen [for=ps4],#ps5:focus-visible~.dscreen [for=ps5]{outline:3px solid var(--brand);outline-offset:-3px}
 .swing{transform-origin:140px 14px;animation:swing 1s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes swing{from{transform:rotate(34deg)}to{transform:rotate(-34deg)}}
 .phturn{transform-origin:78px 95px;animation:osspin 3s linear infinite reverse}.phrun{animation:phrun 3s linear infinite}@keyframes phrun{to{transform:translate(130px)}}.phpulse{grid-area:1/1;place-self:center;position:relative;left:-8px;top:10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--red);animation:phbeat 1s ease-out infinite}@keyframes phbeat{from{transform:scale(.5);opacity:.9}to{transform:scale(1.5);opacity:0}}
-/* the headline turns with the screens; it only fades, so a screen reader always has the first line */
-.hlines{display:grid;margin-bottom:20px}.hlines>*{grid-area:1/1;margin:0!important;opacity:0;animation:hline 20s infinite;animation-delay:calc(var(--i,0)*4s)}
-.lhero.home .hlines>p{font-family:var(--font-head);font-weight:800;font-size:clamp(40px,6.4vw,76px);line-height:.98;letter-spacing:-.018em;max-width:12ch;color:var(--ink);text-wrap:balance}
-html:is([lang=am],[lang=om]) .hlines>p{font-family:var(--font);letter-spacing:0}
-@keyframes hline{0%{opacity:0;transform:translateY(10px)}1.8%,18.5%{opacity:1;transform:none}20%,100%{opacity:0;transform:translateY(-8px)}}
-.lhero:has(#ps1:checked) .hlines>h1,.lhero:has(#ps2:checked) .hlines [style="--i:1"],.lhero:has(#ps3:checked) .hlines [style="--i:2"],.lhero:has(#ps4:checked) .hlines [style="--i:3"],.lhero:has(#ps5:checked) .hlines [style="--i:4"]{opacity:1}
-/* behind the headline: a faint drawing for each message, drawn as the message arrives */
 
 
 
 
-@keyframes hdraw{0%{stroke-dashoffset:1}9%,100%{stroke-dashoffset:0}}
 
-/* a fidel chart, the first thing many of us learned to read, behind the phone */
-.home .lhvis::before,.home .lhvis::after{--g:90deg;content:"ሀ ሁ\A ለ ሉ\A መ ሙ\A ረ ሩ\A ሰ ሱ";white-space:pre-line;position:absolute;top:24px;right:calc(50% + 176px);width:78px;font:27px/3.6 "Nyala","Ebrima",sans-serif;text-align-last:justify;background:linear-gradient(var(--g),transparent -16%,var(--tint,var(--brand)));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.42;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);pointer-events:none}.home .lhvis::after{--g:270deg;content:"ህ ሆ\A ል ሎ\A ም ሞ\A ር ሮ\A ስ ሶ";right:auto;left:calc(50% + 176px)}@media(max-width:560px){.home .lhvis::before,.home .lhvis::after{white-space:pre;word-spacing:1em;overflow:hidden;width:22px;right:auto;left:-8px;font-size:20px;line-height:4}.home .lhvis::after{left:auto;right:-8px;display:flex;justify-content:flex-end}}
-@media(prefers-reduced-motion:reduce){.hlines>*,.phpage,.phsl,.phsl *,.phsub i,.phdock label,.labpicture *{animation:none!important}.lhero:not(:has(.psr:checked)) :is(.hlines>h1){opacity:1}.device:not(:has(:checked)) :is([style="--i:0"],.phpage.l){opacity:1;visibility:visible}.device:not(:has(:checked)) .phdock .l{color:var(--ac)}}
+@media(prefers-reduced-motion:reduce){.phpage,.phsl,.phsl *,.phsub i,.phdock label,.labpicture *{animation:none!important}.device:not(:has(:checked)) :is([style="--i:0"],.phpage.l){opacity:1;visibility:visible}.device:not(:has(:checked)) .phdock .l{color:var(--ac)}}
 /* the places to go: the two used most are large, all of them say what happens next */
+.lhero.home .hlines{margin-bottom:20px}.hlines h1{margin:0!important}
+/* the swing on the front page and the doors below it (space/first-minute.js) */
+.fmlab{width:min(100%,540px);margin:0 auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);text-align:start;overflow:hidden}.fmlab svg{display:block;width:100%;touch-action:pan-y;user-select:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fmlab text{stroke:none;fill:var(--mut);font-size:15px;text-anchor:middle}.fmlab .beam{stroke-width:7}.fmlab .r{stroke:var(--line);stroke-width:1.5}.fmlab .k{fill:var(--ink);font-weight:700}.fmlab .fmtime{text-anchor:end;font-size:14px;font-variant-numeric:tabular-nums}.fmmarks{stroke:var(--brand-ink);stroke-width:4}
+.fmbob{cursor:grab;touch-action:none}.held .fmbob{cursor:grabbing}.fmbob circle{fill:#e9a400;stroke:#7a5200}.fmbob .n{fill:#2b1d00;font-weight:800;font-size:17px}.fmbob:hover circle{stroke-width:4}
+.fmtalk{display:grid;gap:12px;align-content:start;min-height:150px;padding:16px 20px 20px;border-top:1px solid var(--line2)}.fmsay{margin:0;min-height:3em;font-size:17px;line-height:1.5}.fmopts{display:flex;flex-wrap:wrap;gap:8px}.fmopts .btn{min-width:64px;justify-content:center}.fmopts [aria-pressed=true]{background:var(--brand);color:var(--panel);opacity:1}
+.fmdoors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}.fmpanel[hidden]{display:none}.fmpanel .device{width:min(272px,84%)}
+.who{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.who>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;border-bottom:1px solid var(--line)}.who button[data-door]{display:grid;gap:2px;min-height:76px;align-content:center;padding:10px 0 10px 16px;border:0;border-inline-start:3px solid transparent;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}.who button[aria-expanded=true]{border-color:var(--brand)}.who button[data-door]:hover b{color:var(--brand-ink)}.who button b{font-size:19px}.who button span{color:var(--mut)}.who>li>a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:650;font-size:15px;color:var(--brand-ink);text-decoration:none}.who>li>a svg{width:18px;height:18px}.who>li>a:hover{text-decoration:underline;text-underline-offset:3px}.who .fmpanel{grid-column:1/-1;margin:4px 0 20px}
+@media(max-width:860px){.fmdoors{grid-template-columns:minmax(0,1fr)}.fmtalk{padding:14px 16px 16px}.fmlab text{font-size:20px}.fmlab .fmtime{font-size:19px}.who>li>a{font-size:var(--text)}.who button[data-door]{padding-inline-start:10px}}
 .places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .places a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-content:start;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:inherit;text-decoration:none;transition:border-color .15s,background .15s}
 .places a:nth-child(-n+2){grid-column:span 2;padding:26px}
@@ -317,10 +314,6 @@ html:is([lang=am],[lang=om]) .hlines>p{font-family:var(--font);letter-spacing:0}
 .places em,.who em{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-weight:650;font-size:15px;color:var(--brand-ink)}.places em{margin-top:8px}:is(.places,.who) em svg{width:18px;height:18px;transition:transform .15s}:is(.places,.who) a:hover em svg{transform:translateX(3px)}
 @media(max-width:1000px){.places{grid-template-columns:repeat(2,minmax(0,1fr))}.places a:nth-child(-n+2){grid-column:auto;padding:20px}}
 @media(max-width:600px){.places{gap:10px}.places a,.places a:nth-child(-n+2){padding:14px;gap:2px 10px}.places i{width:24px;height:40px}.places i svg{width:23px;height:23px}.places b{font-size:18px;line-height:40px}.places small{font-size:var(--text);line-height:1.4}.places em{display:none}}
-.who{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.who a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:4px 20px;align-items:center;min-height:60px;padding:12px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.who a:hover{background:var(--surface)}
-.who b{font-size:18px}.who em{justify-self:end}.who span{color:var(--mut)}
-@media(max-width:700px){.who a{grid-template-columns:minmax(0,1fr) auto}.who span{grid-row:2;grid-column:1/-1;font-size:14.5px}.who em{font-size:var(--text)}}
 
 @media(max-width:1100px){.lhero.home .lfloat.c{display:none}}@media(max-width:560px){.lhero.home .lfloat.a{left:-10px;right:auto;bottom:-42px}.lhero .lctas{margin-bottom:22px}}
 /* sections */
