@@ -5,7 +5,7 @@
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store;
 /* ---------- Words in Amharic and Afaan Oromoo come with the course maker's ---------- */
-const words = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/maker-words.js').catch(() => {}); };
+const words = async () => { if (STEM.i18n.lang !== 'en') await Promise.all(['maker', 'teach'].map(w => STEM.loadScript(`assets/js/lang/${w}-words.js`).catch(() => {}))); };
 const safe = (f, d) => STEM.ds.safe(f, d), ico = n => STEM.ico(n), chip = (t, c) => STEM.ds.chip(t, c);
 const act = async (f, msg, then) => { try { await f(); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); ui.toast(msg); if (then) STEM.at.hash = then; else STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); STEM.route({ keepScroll: true }); } };
 const card = (small, b, text, button) => `<section class="nexta"><div><small>${small}</small><b>${b}</b><span>${text}</span></div>${button}</section>`;
@@ -35,9 +35,34 @@ const dialog = async (subject = '') => {
       if (STEM.at.hash === '#my/tutors/mine') STEM.route(); else STEM.at.hash = 'my/tutors/mine'; }
     catch (er) { msg.textContent = ui.err(er); b.disabled = false; } };
 };
+/* ---------- Why this tutor: up to three reasons, each read from what Supademy knows; fewer when fewer are true ---------- */
+const SPOKEN = { am: 'Amharic', om: 'Afaan Oromoo', sw: 'Kiswahili' }, WEEKDAY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const DAYNAME = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+const gradeFits = (grades, g) => { const n = +(/^Grade (\d+)$/.exec(g || '') || [])[1]; return (grades || []).some(x => { if (x === g) return true; const m = /^Grade (\d+)-(\d+)$/.exec(x); return !!m && n >= +m[1] && n <= +m[2]; }); };
+// the signed-in family: what was hard lately (an average under 70%), the grades, and the tutors they finished lessons with
+const learner = async () => {
+  const u = STEM.state.user; if (!u || !['student', 'parent'].includes(u.role)) return null;
+  const s = store(), hard = [], grades = [], reqs = await safe(() => s.myTutorRequests(), []);
+  if (u.role === 'student') {
+    const [att, exams] = await Promise.all([safe(() => s.myAttempts(), []), safe(() => s.listExams(), [])]), since = Date.now() - 42 * 864e5, by = {};
+    att.forEach(a => { const e = exams.find(x => x.id === a.exam_id); if (e && e.subject_id && a.percent != null && new Date(a.submitted_at).getTime() > since) (by[e.subject_id] = by[e.subject_id] || []).push(+a.percent); });
+    Object.entries(by).forEach(([subject, p]) => { const avg = p.reduce((x, y) => x + y, 0) / p.length; if (avg < 70) hard.push({ subject, avg, who: '' }); });
+    if (u.grade) grades.push(u.grade);
+  } else {
+    const kids = ((await safe(() => s.myFamily(), null)) || {}).children || [];
+    (await Promise.all(kids.slice(0, 4).map(k => safe(() => s.childOverview(k.id), null)))).forEach((o, i) => ((o && o.classes) || []).forEach(c => { if (c.subject_id && c.percent != null && +c.percent < 70) hard.push({ subject: c.subject_id, avg: +c.percent, who: String(kids[i].full_name || '').split(' ')[0] }); }));
+    kids.forEach(k => { if (k.grade) grades.push(k.grade); });
+  }
+  return { hard: hard.sort((a, b) => a.avg - b.avg), grades, past: new Set(reqs.filter(r => r.status === 'completed').map(r => r.tutor_id)), speaks: SPOKEN[STEM.i18n.lang] || '' };
+};
+const why = (t, L, day = '') => { if (!L) return [];
+  const h = L.hard.find(x => (t.subjects || []).includes(x.subject)), g = L.grades.find(x => gradeFits(t.grades, x)), today = WEEKDAY[new Date().getDay()], free = d => ((t.availability || {})[d] || []).length > 0;
+  return [h && [8, `Teaches ${STEM.tutorLists.name(h.subject)}, which ${h.who || 'you'} found hard`], L.past.has(t.user_id) && [4, 'You finished lessons with this tutor'],
+    L.speaks && (t.languages || []).includes(L.speaks) && [3, `Speaks ${L.speaks}`], day && free(day) && [2, `Usually free on ${DAYNAME[day]}`], g && [2, `Teaches ${g}`],
+    !day && free(today) && [1, 'Usually free today'], +t.reviews >= 3 && +t.stars >= 4.5 && [1, `Rated ${t.stars} by ${t.reviews} families`]].filter(Boolean).slice(0, 3); };
 const STATE = { waiting_parent: ['Waiting for a parent', 'amber'], parent_declined: ['Your parent said no', 'red'], open: ['Looking for a tutor', 'amber'], taken: ['Accepted', 'green'], expired: ['No tutor in 3 days', ''], cancelled: ['Cancelled', ''] };
 STEM.match = {
-  now, dialog,
+  now, dialog, learner, why,
   // the button above the list of tutors
   async ask(el) { const calls = await safe(() => store().myTutorCalls(), null); if (!calls || !el.isConnected) return; await words(); const open = calls.filter(c => ['open', 'waiting_parent'].includes(c.status)).length;
     el.innerHTML = card('Fastest', 'Ask all tutors at once', 'Write it once. The first checked tutor to accept is yours.', `<button type="button" class="btn y callnow">Ask now ${ico('arrow')}</button>`) + (open ? `<p class="note"><a href="#my/tutors/mine">${open === 1 ? '1 request is open' : `${open} requests are open`}</a></p>` : '');

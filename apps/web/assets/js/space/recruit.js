@@ -88,7 +88,7 @@ const reviewStep = (box, t) => {
   let kind = t.sample_kind || '', code = t.sample_code || '', blob = null, path = t.sample_path || '';
   box.innerHTML = `
     <label>What would you do if a student told you they felt unsafe at home? <small class="muted">(a few sentences; there is no single right answer, we want to see how you think about it)</small>
-      <textarea class="safety" rows="5" maxlength="3000" placeholder="Write your answer">${E(t.safety_answer || '')}</textarea></label>
+      <textarea class="safety" rows="5" maxlength="3000" placeholder="Write your answer">${E(t.safety_answer || (STEM.tutorDraft.get('safety') || {}).text || '')}</textarea></label>
     <p class="lbl" style="margin-top:1rem">Your teaching sample</p>
     <div class="tchoose">${KINDS.map(([k, l]) => `<label class="tchip"><input type="radio" name="skind" value="${k}" ${kind === k ? 'checked' : ''}><span>${E(l)}</span></label>`).join('')}</div>
     <p class="note kinddesc">${E((KINDS.find(([k]) => k === kind) || [, , ''])[2])}</p>
@@ -100,6 +100,7 @@ const reviewStep = (box, t) => {
       <label class="check"><input type="checkbox" class="consentck"> I understand, and I am ready to record.</label></div></div>
     <div class="samplearea"></div>
     <div class="row end" style="margin-top:1rem"><button type="button" class="btn y save">Save</button></div>`;
+  box.querySelector('.safety').oninput = e => STEM.tutorDraft.set('safety', { text: e.target.value });
   const area = box.querySelector('.samplearea'), kindbox = box.querySelector('.consentbox'), ck = box.querySelector('.consentck');
   const ready = () => { area.innerHTML = '<button type="button" class="btn y readyb">I am ready</button>'; area.querySelector('.readyb').onclick = tryRecord; };
   const showCode = () => { area.innerHTML = `<p class="okline">Say this code at the start of your recording: <b style="font-size:1.3em;letter-spacing:.1em">${E(code)}</b></p><button type="button" class="btn y recbtn">${path || blob ? 'Record again' : 'Start recording'}</button>`;
@@ -134,7 +135,7 @@ const reviewStep = (box, t) => {
         const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = () => rej(new Error('Could not read the recording')); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
         try { transcript = await store().recruitAiReview(dataUrl, code, safety); } catch (e) { ui.toast('The AI review did not finish, but your sample and answer are saved. ' + ui.err(e), 'bad'); }
       }
-      await store().recruitSaveReview(safety, transcript);
+      await store().recruitSaveReview(safety, transcript); STEM.tutorDraft.clear('safety');
       ui.toast('Sent. The Supademy team will look at it.');
       STEM.route({ keepScroll: true });
     } catch (e) { btn.disabled = false; btn.textContent = 'Save'; ui.toast(ui.err(e), 'bad'); }

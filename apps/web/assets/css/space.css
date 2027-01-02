@@ -1380,6 +1380,7 @@ nav.main .ddmenu.pm a.pmcomp,.ddmenu.pm a.pmcomp{position:relative;display:grid;
 .tprice{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}.tprice small{margin-left:0}
 .ttrial{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--small);font-weight:700;color:var(--brand-ink)}.ttrial .ico{width:14px;height:14px}
 .contq{font-weight:700}
+.twhy{font-size:var(--small)}.twhy ul{margin:4px 0 0;padding-left:16px}
 
 /* log in and sign up: one quiet frame. A pale side with the logo says where you are; the button is the only strong colour */
 .auband{background:var(--bg);min-height:72vh;padding-block:clamp(14px,4vw,52px)}

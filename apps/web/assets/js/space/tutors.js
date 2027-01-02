@@ -18,7 +18,7 @@ const subjName = id => (SUBJECTS().find(([k]) => k === id) || [id, id])[1];
 const GRADES = ['KG', 'Grade 1-4', 'Grade 5-8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'University'];
 STEM.tutorLists = { subjects: SUBJECTS, name: subjName, grades: GRADES, photo: (t, cls) => photo(t, cls), card: (t, link) => card(t, link) };
 const now = t => !!STEM.match && STEM.match.now(t);
-const LANGS = ['Amharic', 'English', 'Afaan Oromoo', 'Tigrinya', 'Somali'];
+const LANGS = ['Amharic', 'English', 'Afaan Oromoo', 'Kiswahili', 'Tigrinya', 'Somali'];
 const DAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
 const LONG = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
 const SLOTS = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
@@ -45,7 +45,7 @@ const readImage = (file, max = 400) => new Promise((res, rej) => {
 // a marketplace card: who, what they teach, how they are checked and rated, and the price per hour
 const price = t => +t.hour_rate === 0 && t.hour_rate != null ? '<span class="tprice note2">Free</span>' : t.hour_rate != null ? `<span class="tprice"><b>${Number(t.hour_rate).toLocaleString()}</b> birr<small>/hour</small></span>` : t.rate_note ? `<span class="tprice note2">${E(t.rate_note)}</span>` : '<span class="tprice note2">Ask for the price</span>';
 const top = t => (+t.stars || 0) >= 4.5 && (+t.reviews || 0) >= 3;
-const card = (t, link = true, fav) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
+const card = (t, link = true, fav, why = []) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
   ${link && fav !== undefined ? `<button type="button" class="tfav${fav ? ' on' : ''}" data-u="${E(t.username)}" aria-pressed="${!!fav}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ico('heart')}</button>` : ''}
   <div class="tbadges">${now(t) ? '<span class="tb top">Available now</span>' : ''}${t.verified ? `<span class="tb ok" title="The Supademy team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
   <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b><small>${E((t.subjects || []).slice(0, 2).map(subjName).join(' and ') || 'Tutor')}</small></div></div>
@@ -53,6 +53,7 @@ const card = (t, link = true, fav) => `<${link ? `a href="#tutor/${E(t.username)
   <div class="tstats">${+t.sessions ? `<span>${ico('users')} ${+t.sessions} session${+t.sessions === 1 ? '' : 's'}</span>` : ''}${+t.reviews ? `<span>${ico('star')} ${+t.reviews} review${+t.reviews === 1 ? '' : 's'}</span>` : ''}<span>${ico('globe')} ${E(modes(t) || 'Online')}</span></div>
   ${DAYS.some(([d]) => ((t.availability || {})[d] || []).length) ? `<div class="tdays"><span class="sr">Usually free</span>${DAYS.map(([d, l]) => (t.availability[d] || []).length ? `<span class="on">${l}</span>` : `<span aria-hidden="true">${l}</span>`).join('')}</div>` : ''}
   ${t.trial_offer ? `<p class="ttrial">${ico('spark')} ${E(t.trial_offer)}</p>` : ''}
+  ${why.length ? `<div class="twhy"><b>Why this tutor</b><ul>${why.map(w => `<li>${E(w[1])}</li>`).join('')}</ul></div>` : ''}
   <div class="tfoot">${price(t)}<span class="btn sm tview">View more</span></div>
 </${link ? 'a' : 'div'}>`;
 
@@ -70,14 +71,16 @@ const finder = async (box, { inApp = false } = {}) => {
       ${list.some(t => DAYS.some(([d]) => ((t.availability || {})[d] || []).length)) ? STEM.fcell('Day', 'class="td"', [['', 'Any day'], ...LONG]) : ''}${STEM.fcell('Sort', 'class="to"', [['', 'Best for you'], ['stars', 'Best rated'], ['cheap', 'Lowest price'], ['sessions', 'Most sessions']])}</div>
     <div class="tgrid"></div>`;
   const grid = box.querySelector('.tgrid'), v = c => (box.querySelector(c) || {}).value || '';
+  let L = null;
+  const why = t => STEM.match.why(t, L, v('.td')), fits = t => why(t).reduce((n, w) => n + w[0], 0);
   const draw = () => { const q = v('.tq').toLowerCase().trim();
     const m = list.filter(t => (!v('.ts') || (t.subjects || []).includes(v('.ts'))) && (!v('.tg') || (t.grades || []).includes(v('.tg'))) && (!v('.tm') || t[v('.tm')]) && (!v('.td') || ((t.availability || {})[v('.td')] || []).length)
       && (!q || [t.full_name, t.headline, t.areas, ...(t.subjects || []).map(subjName)].join(' ').toLowerCase().includes(q)));
     const o = v('.to'), r = x => x.hour_rate == null ? 1e9 : +x.hour_rate;
     m.sort((a, b) => (favSet ? (favSet.has(b.user_id) ? 1 : 0) - (favSet.has(a.user_id) ? 1 : 0) : 0)
-      || (o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (now(b) - now(a)) || (top(b) - top(a)) || (!!b.verified - !!a.verified)));
+      || (o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (fits(b) - fits(a)) || (now(b) - now(a)) || (top(b) - top(a)) || (!!b.verified - !!a.verified)));
     const fav = t => favSet ? favSet.has(t.user_id) : undefined;
-    grid.innerHTML = m.length ? m.map(t => list.length > 1 && !inApp ? `<div class="tcwrap">${card(t, true, fav(t))}<button type="button" class="tcmp" data-u="${E(t.username)}" aria-pressed="false">${ico('layers')}<span>Compare</span></button></div>` : card(t, true, fav(t))).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Supademy team checks them.'); };
+    grid.innerHTML = m.length ? m.map(t => list.length > 1 && !inApp ? `<div class="tcwrap">${card(t, true, fav(t), why(t))}<button type="button" class="tcmp" data-u="${E(t.username)}" aria-pressed="false">${ico('layers')}<span>Compare</span></button></div>` : card(t, true, fav(t), why(t))).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Supademy team checks them.'); };
   box.querySelectorAll('input,select').forEach(x => x.oninput = draw);
   if (favSet) grid.onclick = async e => { const b = e.target.closest('.tfav'); if (!b) return; e.preventDefault(); e.stopPropagation();
     const t = list.find(x => x.username === b.dataset.u); if (!t) return;
@@ -86,6 +89,7 @@ const finder = async (box, { inApp = false } = {}) => {
     try { await store().setFavouriteTutor(t.user_id, on); on ? favSet.add(t.user_id) : favSet.delete(t.user_id); }
     catch (e2) { b.classList.toggle('on', !on); b.setAttribute('aria-pressed', String(!on)); ui.toast(e2.message || 'Could not save', 'bad'); } };
   draw();
+  safe(() => STEM.match.learner(), null).then(x => { if (x && grid.isConnected) { L = x; draw(); } });
   if (list.length > 1 && !inApp) STEM.front('compare', box, list);
   return list;
 };
@@ -137,7 +141,7 @@ STEM.pages.push({
     const isFav = favs && favs.includes(t.user_id);
     el.innerHTML = `<div class="tpage" style="--tc:${hex(t.color)}"><div class="tbanner"><div class="wrap">
         <div class="tid">${photo(t, 'tphoto big')}<div><h2>${E(t.full_name)}</h2><p class="thead">${E(t.headline)}</p>
-          <p class="tbadges">${t.verified ? `<span class="tver">${ico('check')} ID and reference checked by Supademy</span>` : ''}${t.reviews ? `<span>${stars(t.stars)} ${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</span>` : '<span>New on Supademy</span>'}${t.sessions ? `<span>${t.sessions} famil${t.sessions === 1 ? 'y' : 'ies'} helped</span>` : ''}</p></div></div>
+          <p class="tbadges">${t.verified ? `<span class="tver">${ico('check')} ID and reference checked by Supademy</span>` : ''}${t.reviews ? `<span>${stars(t.stars)} ${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</span>` : '<span>New on Supademy</span>'}${t.sessions ? `<span>${t.sessions} famil${t.sessions === 1 ? 'y' : 'ies'} helped</span>` : ''}</p>${t.verified ? '<p class="note tchk">Checked means: the Supademy team saw this tutor’s official ID in person and called one reference.</p>' : ''}</div></div>
         <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}<button class="btn ghost sharepage" type="button">Share</button>${favs ? `<button type="button" class="btn ghost favbtn${isFav ? ' on' : ''}" aria-pressed="${!!isFav}">${ico('heart')} ${isFav ? 'Favourited' : 'Favourite'}</button>` : ''}</div>
         ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Supademy team lists your profile.</p>` : ''}</div></div>
       <div class="band"><div class="wrap tcols">
@@ -244,9 +248,19 @@ const shareToggle = (r, acts) => { acts.insertAdjacentHTML('beforeend', `<label 
 // Tutoring sessions (assets/js/space/sessions-ui.js): null where the database has none yet, and the pages leave them out
 const sessionList = () => STEM.sessions ? safe(() => STEM.sessions.load(), null) : null;
 // Tutors: overview with the steps to be listed
+const recruitDone = t => !!t && !!(t.subject_check && t.subject_check.passed) && !!t.safety_answer && (t.sample_kind === 'none' || t.sample_kind === '' || !!t.sample_path || !!t.sample_recorded_at);
+// what was typed but not saved yet, kept in this browser for this person until it is saved
+const draftKey = k => `supademy.tutor-${k}.${(me() || {}).id}`;
+STEM.tutorDraft = { get: k => { try { return JSON.parse(localStorage.getItem(draftKey(k)) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(draftKey(k), JSON.stringify(v)); } catch (e) {} }, clear: k => { try { localStorage.removeItem(draftKey(k)); } catch (e) {} } };
+// the one next step of an application that is not finished: { title, text, href }, or null once the tutor is listed or paused
+STEM.tutorNext = async t => { const s = t ? t.status : 'draft'; if (['approved', 'suspended'].includes(s)) return null;
+  if (t && t.recruit_decision === 'refused') return { title: 'Read the answer of the Supademy team', text: 'You can write a short reply if you think it was a mistake.', href: '#my/tutors/recruit' };
+  if (s === 'submitted') return { title: 'The Supademy team will contact you', text: 'Nothing to do now. Have your official ID and the phone number of one reference ready.', href: '#my/tutors/profile', wait: true };
+  const n = steps(t, await rules()).find(x => !x[0]); return n && { title: n[1], text: n[2], href: n[3] || '#my/tutors/profile' }; };
 const steps = (t, R) => { const s = t ? t.status : 'draft';
   return [[!!t && t.headline && (t.subjects || []).length && (t.bio || '').length >= 40, 'Write your profile', 'A headline, your subjects, how you teach and a few sentences about you.', '#my/tutors/profile'],
     [!!t && !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), 'Accept the tutor agreement', 'The safety rules every tutor on Supademy follows.', '#my/tutors/profile#agree'],
+    [['submitted', 'approved'].includes(s) || recruitDone(t), 'Show how you teach', 'A quick subject check, a short sample and one safety question.', '#my/tutors/recruit'],
     [['submitted', 'approved'].includes(s), 'Send it for checking', 'One button at the end of your profile.', '#my/tutors/profile'],
     [s === 'approved', 'Meet the Supademy team', 'They check your official ID in person and call one reference. Your ID number is never stored.', ''],
     [s === 'approved' && t.listed, 'Families can find you', 'You get a notification for every request.', '#my/tutors/page']]; };
@@ -273,10 +287,11 @@ add('profile', async el => {
   if (role() !== 'tutor') { location.replace('#my/tutors'); return; }
   el.innerHTML = D.head('My tutor profile') + ui.loading;
   const [t0, R] = await Promise.all([safe(() => store().myTutorProfile(), null), rules()]);
-  const t = { headline: '', bio: '', photo: '', subjects: [], grades: [], languages: [], online: true, in_person: false, areas: '', rate_note: '', trial_offer: '', availability: {}, color: '#059669', listed: true, status: 'draft', ...(t0 || {}) };
+  const kept = STEM.tutorDraft.get('profile'), draft = kept && kept.fields && kept.base === ((t0 || {}).updated_at || '') ? kept : null;
+  const t = { headline: '', bio: '', photo: '', subjects: [], grades: [], languages: [], online: true, in_person: false, areas: '', rate_note: '', trial_offer: '', availability: {}, color: '#059669', listed: true, status: 'draft', ...(t0 || {}), ...(draft ? draft.fields : {}) };
   let pic = t.photo || '';
   const agreed = !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), s = t.status;
-  const recruitReady = !!(t.subject_check && t.subject_check.passed) && !!t.safety_answer && (t.sample_kind === 'none' || t.sample_kind === '' || !!t.sample_path || !!t.sample_recorded_at);
+  const recruitReady = recruitDone(t);
   const chip = (name, val, on) => `<label class="tchip"><input type="checkbox" name="${name}" value="${E(val)}" ${on ? 'checked' : ''}><span>${E(name === 'subjects' ? subjName(val) : val)}</span></label>`;
   el.innerHTML = D.head('My tutor profile', 'What families see. Changes save when you press Save.', `${D.chip((PSTATUS[s] || [s])[0], (PSTATUS[s] || [])[1] || '')}`) +
     `<form class="tform"><div class="scols"><div class="scol">
@@ -314,10 +329,13 @@ add('profile', async el => {
     if (rows.length > 6) throw new Error('Choose at most 6 videos for your page'); const no = rows.filter(v => !v.title); if (no.length) { const got = await safe(() => store().videoInfo(no.map(v => v.id)), { videos: [] }); no.forEach(v => { v.title = (got.videos.find(x => x.id === v.id) || {}).title || ''; }); } return rows; };
   const preview = () => { el.querySelector('.tpp').innerHTML = photo({ photo: pic, color: f.color.value, full_name: me().full_name }); f.querySelector('.areasf').hidden = !f.in_person.checked; f.querySelector('.rmp').hidden = !pic;
     el.querySelector('.tprev').innerHTML = card({ ...fields(), full_name: me().full_name, verified: s === 'approved' }, false); };
-  f.oninput = preview; preview();
+  if (draft) { f.tube.value = draft.tube || ''; f.channel.value = draft.fields.channel_url || '';
+    f.insertAdjacentHTML('afterbegin', '<p class="note dkept">We kept what you typed last time. Press Save to keep it, or <button type="button" class="linkbtn ddrop">go back to the saved profile</button>.</p>');
+    f.querySelector('.ddrop').onclick = () => { STEM.tutorDraft.clear('profile'); STEM.route({ keepScroll: true }); }; }
+  f.oninput = () => { preview(); const { photo: _, ...kept } = fields(); STEM.tutorDraft.set('profile', { base: (t0 || {}).updated_at || '', fields: kept, tube: f.tube.value }); }; preview();
   f.querySelector('.fphoto').onchange = async e => { try { pic = await readImage(e.target.files[0]); preview(); } catch (er) { ui.toast(ui.err(er), 'bad'); } e.target.value = ''; };
   f.querySelector('.rmp').onclick = () => { pic = ''; preview(); };
-  const save = async (quiet) => { const m = f.querySelector('.formmsg'); m.textContent = 'Saving…'; try { await store().saveTutorProfile({ ...fields(), videos: await videos() }); m.textContent = ''; if (!quiet) ui.toast('Saved'); return true; } catch (er) { m.textContent = ui.err(er); return false; } };
+  const save = async (quiet) => { const m = f.querySelector('.formmsg'); m.textContent = 'Saving…'; try { await store().saveTutorProfile({ ...fields(), videos: await videos() }); STEM.tutorDraft.clear('profile'); const dk = f.querySelector('.dkept'); if (dk) dk.remove(); m.textContent = ''; if (!quiet) ui.toast('Saved'); return true; } catch (er) { m.textContent = ui.err(er); return false; } };
   f.onsubmit = async e => { e.preventDefault(); await save(); };
   const ag = f.querySelector('.agreeb'); if (ag) ag.onclick = async () => { if (!await save(true)) return; try { await store().acceptTutorAgreement(); ui.toast('Thank you. You accepted the tutor agreement.'); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
   const sb = f.querySelector('.subm'); if (sb) sb.onclick = async () => { if (!await save(true)) return; try { await store().submitTutorProfile(); ui.toast('Sent. The Supademy team will contact you.'); STEM.route({ keepScroll: true }); } catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };

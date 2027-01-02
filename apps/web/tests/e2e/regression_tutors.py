@@ -66,6 +66,15 @@ async def main():
         await pg.click('.agreeb'); await pg.wait_for_timeout(1200)
         check(await pg.locator('.subm[disabled]').count() == 1, 'and still off until the subject check and sample are done')
 
+        # ---------- An application left half-way ----------
+        await pg.fill('.tform [name=rate_note]', 'Groups of 3: 150 each'); await pg.wait_for_timeout(200)
+        await go('my/tutors', 1200)
+        check('Show how you teach' in await text('.nexta') and await pg.locator('.nexta a[href="#my/tutors/recruit"]').count() == 1, 'the home names the one next step and opens it')
+        await pg.reload(); await pg.wait_for_timeout(1500); await go('my/tutors/profile', 1000)
+        check(await pg.locator('.tform [name=rate_note]').input_value() == 'Groups of 3: 150 each' and await pg.locator('.dkept').count() == 1, 'what was typed but not saved is still there on the next visit')
+        await pg.click('.ddrop'); await pg.wait_for_timeout(900)
+        check(await pg.locator('.tform [name=rate_note]').input_value() == '' and await pg.locator('.dkept').count() == 0, 'and can be dropped for the saved profile')
+
         # ---------- The subject check and the sample (choosing "talk with the team" to skip recording) ----------
         await go('my/tutors/recruit', 1000)
         await pg.click('.subjbox .start'); await pg.wait_for_selector('.subjbox .paper', timeout=8000)
@@ -75,6 +84,8 @@ async def main():
         await go('my/tutors/recruit', 900)
         check(await pg.locator('.revbox').count() == 1, 'after passing, the sample and safety step is next')
         await pg.fill('.revbox .safety', 'I would listen, stay calm, and tell the Supademy team and a trusted adult right away.')
+        await go('my/tutors', 900); await go('my/tutors/recruit', 1000)
+        check('stay calm' in await pg.locator('.revbox .safety').input_value(), 'the safety answer is kept between visits')
         await pg.click('.revbox .tchip:has(input[value="none"])'); await pg.wait_for_timeout(300)
         await pg.click('.revbox .save'); await pg.wait_for_timeout(900)
         check('Waiting for the Supademy team' in await text(), 'after saving the review, the recruiting page shows it is sent')
@@ -84,7 +95,8 @@ async def main():
         st = await pg.evaluate("STEM.store.myTutorProfile().then(t => t.status)")
         check(st == 'submitted', 'the profile is sent for checking')
         await go('my/tutors', 1000)
-        check(await pg.locator('.tstepper li.done').count() == 3, 'the overview shows three of five steps done')
+        check(await pg.locator('.tstepper li.done').count() == 4, 'the overview shows four of six steps done')
+        check('will contact you' in await text('.nexta'), 'once sent, the next step says to wait for the team')
         await logout()
         await go('tutors', 1000)
         check('Selam Girma' not in await text(), 'an unchecked tutor is not listed')
@@ -269,6 +281,21 @@ async def main():
         check('Go on with this tutor?' in await row.inner_text(), 'after their first finished lesson, the family is asked once')
         await row.locator('.cy').click(); await pg.wait_for_timeout(700)
         check('You chose to go on with this tutor.' in await row.inner_text() and await row.locator('.cy').count() == 0, 'answering once is saved, and the question does not come back')
+
+        # ---------- Why this tutor: only reasons that are true ----------
+        await go('my/tutors', 1600)
+        mek = pg.locator('.tgrid .tcard', has_text='Mekdes'); w = await mek.locator('.twhy li').all_inner_texts()
+        check(any('Physics' in x and 'which you found hard' in x for x in w) and len(w) <= 3, f'a tutor of the subject the student found hard says so, in three reasons at most ({w})')
+        sel = ' '.join(await pg.locator('.tgrid .tcard', has_text='Selam Girma').locator('.twhy li').all_inner_texts())
+        check('You finished lessons with this tutor' in sel and 'found hard' not in sel, f'another tutor gets only what is true of them ({sel})')
+        day = await pg.evaluate("STEM.store.tutorDirectory().then(l => Object.keys(l.find(t => t.username === 'mekdes').availability)[0])")
+        await pg.select_option('.tfind .td', day); await pg.wait_for_timeout(200)
+        check('Usually free on' in ' '.join(await mek.locator('.twhy li').all_inner_texts()), 'choosing a day gives "usually free on" that day')
+        sw = await pg.evaluate("(() => { const L = { hard: [{ subject: 'math', who: 'Lidya' }], grades: ['Grade 7'], past: new Set(), speaks: 'Kiswahili' }; return STEM.match.why({ user_id: 'x', subjects: ['math'], grades: ['Grade 5-8'], languages: ['Kiswahili'] }, L).map(r => r[1]); })()")
+        check(len(sw) == 3 and 'Lidya found hard' in sw[0] and sw[1] == 'Speaks Kiswahili' and sw[2] == 'Teaches Grade 7', f'a parent reads the child, the language and the grade ({sw})')
+        check(await pg.evaluate("STEM.match.why({ user_id: 'x', subjects: [], grades: [], languages: [] }, { hard: [], grades: [], past: new Set(), speaks: '' }).length") == 0, 'with nothing true to say, nothing is said')
+        await go('tutor/mekdes', 1000)
+        check('official ID in person' in await text('.tchk'), 'the profile says what "checked" means')
 
         # ---------- Labs, navigation and logging in ----------
         await go('my/studio/projects', 1000)

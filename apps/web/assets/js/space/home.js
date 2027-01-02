@@ -137,10 +137,11 @@ const teacherHome = async (el, u) => {
 const nextAction = async (el, u) => {
   if (!['parent', 'tutor', 'admin'].includes(u.role)) return;
   let a;
-  if (u.role === 'tutor') { const [reqs, t, mine] = await Promise.all([safe(() => store().incomingTutorRequests(), []), safe(() => store().myTutorProfile(), null), safe(() => store().myTutorCourses(), [])]), w = reqs.filter(r => r.status === 'requested').length, pay = mine.reduce((s, c) => s + (+c.to_confirm || 0), 0), ask = mine.reduce((s, c) => s + (+c.waiting || 0), 0), draft = mine.find(c => !c.published);
+  if (u.role === 'tutor') { const [reqs, t, mine] = await Promise.all([safe(() => store().incomingTutorRequests(), []), safe(() => store().myTutorProfile(), null), safe(() => store().myTutorCourses(), [])]), w = reqs.filter(r => r.status === 'requested').length, pay = mine.reduce((s, c) => s + (+c.to_confirm || 0), 0), ask = mine.reduce((s, c) => s + (+c.waiting || 0), 0), draft = mine.find(c => !c.published), app = STEM.tutorNext ? await safe(() => STEM.tutorNext(t), null) : null;
     a = w ? [`${w} request${w === 1 ? '' : 's'} to answer`, 'Families are waiting for your reply.', '#my/tutors/requests', 'Answer them']
       : pay ? [`${pay} payment${pay === 1 ? '' : 's'} to confirm`, 'Families say they paid you. Confirm when it arrives, and the course opens.', '#my/tutors/courses', 'My courses']
       : ask ? [`${ask} place${ask === 1 ? '' : 's'} to give`, 'Someone asked to join your course. Say yes or no.', '#my/tutors/courses', 'My courses']
+      : app ? [app.title, app.text, app.href, app.wait ? 'My profile' : 'Continue']
       : !t || t.status !== 'approved' ? ['Get listed', 'Finish your profile so the Supademy team can check it.', '#my/tutors/profile', 'Open my profile']
       : !mine.length ? ['Sell a course', 'Make it from your videos, set your price, and let students join at any time.', '#my/tutors/make', 'Make a course']
       : draft ? ['Finish your course', 'Families cannot see it until you publish it.', '#course-edit-' + draft.id, 'Open the course']
