@@ -65,17 +65,19 @@ drop trigger if exists competitions_prize_quiz on public.competitions;
 create trigger competitions_prize_quiz before insert or update on public.competitions for each row execute function public.guard_prize_quiz();
 
 -- judges and organizers plan a talk; two different judges
-create or replace function public.plan_talk(p_comp uuid, p_unit uuid, p_at timestamptz, p_other uuid) returns uuid
+create or replace function public.plan_talk(p_comp uuid, p_unit uuid, p_at timestamptz, p_a uuid, p_b uuid) returns uuid
 language plpgsql security definer set search_path = public as $$
-declare id uuid;
+declare id uuid; j uuid;
 begin
-  perform public.arena_may_judge(p_comp);
-  if p_other is null or p_other = auth.uid() then raise exception 'Two different judges must be in the talk'; end if;
-  if not (exists (select 1 from competition_judges j where j.competition_id = public.competition_root(p_comp) and j.user_id = p_other)
-          or exists (select 1 from competitions c where c.id = p_comp and (c.created_by = p_other))) then raise exception 'The second judge must be a judge of this round'; end if;
+  if not public.organizes_competition(p_comp) then raise exception 'Only the organizers can plan a talk'; end if;
+  if p_a is null or p_b is null or p_a = p_b then raise exception 'Two different judges must be in the talk'; end if;
+  foreach j in array array[p_a, p_b] loop
+    if not (exists (select 1 from competition_judges cj where cj.competition_id = public.competition_root(p_comp) and cj.user_id = j)
+            or exists (select 1 from competitions c where c.id = p_comp and c.created_by = j)) then raise exception 'Both must be judges of this round'; end if;
+  end loop;
   if not exists (select 1 from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = p_unit) then raise exception 'That entry is not in this round'; end if;
-  if exists (select 1 from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = p_unit and e.user_id in (auth.uid(), p_other)) then raise exception 'Nobody judges their own talk'; end if;
-  insert into competition_talks (competition_id, unit, scheduled_at, judge_a, judge_b) values (p_comp, p_unit, p_at, auth.uid(), p_other)
+  if exists (select 1 from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = p_unit and e.user_id in (p_a, p_b)) then raise exception 'Nobody judges their own talk'; end if;
+  insert into competition_talks (competition_id, unit, scheduled_at, judge_a, judge_b) values (p_comp, p_unit, p_at, p_a, p_b)
   on conflict (competition_id, unit) do update set scheduled_at = excluded.scheduled_at, judge_a = excluded.judge_a, judge_b = excluded.judge_b where competition_talks.status = 'planned'
   returning competition_talks.id into id;
   if id is null then raise exception 'This talk has been held already'; end if;
@@ -140,7 +142,7 @@ begin
     from public.competition_unit_rows(p_comp) r where not exists (select 1 from competition_talks t where t.competition_id = p_comp and t.unit = r.unit) order by r.place limit 50;
 end $$;
 
-revoke all on function public.talk_ok(uuid, uuid), public.guard_award_talk(), public.guard_prize_quiz(), public.plan_talk(uuid, uuid, timestamptz, uuid), public.record_talk(uuid, text, text, text), public.object_talk(uuid, text),
+revoke all on function public.talk_ok(uuid, uuid), public.guard_award_talk(), public.guard_prize_quiz(), public.plan_talk(uuid, uuid, timestamptz, uuid, uuid), public.record_talk(uuid, text, text, text), public.object_talk(uuid, text),
   public.resolve_talk(uuid, text, text), public.round_talks(uuid), public.talks_needed(uuid) from public, anon, authenticated;
-grant execute on function public.plan_talk(uuid, uuid, timestamptz, uuid), public.record_talk(uuid, text, text, text), public.object_talk(uuid, text), public.resolve_talk(uuid, text, text), public.round_talks(uuid), public.talks_needed(uuid) to authenticated, service_role;
+grant execute on function public.plan_talk(uuid, uuid, timestamptz, uuid, uuid), public.record_talk(uuid, text, text, text), public.object_talk(uuid, text), public.resolve_talk(uuid, text, text), public.round_talks(uuid), public.talks_needed(uuid) to authenticated, service_role;
 notify pgrst, 'reload schema';
