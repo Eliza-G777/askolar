@@ -81,7 +81,10 @@ const live = s => {
     async listTutorProfiles() { const rows = await q(sb().from('tutor_profiles').select('*').order('updated_at', { ascending: false }));
       const ids = rows.map(r => r.user_id); const ps = ids.length ? await q(sb().from('profiles').select('id,username,full_name').in('id', ids)) : [];
       const by = Object.fromEntries(ps.map(p => [p.id, p])); return rows.map(r => ({ ...r, full_name: (by[r.user_id] || {}).full_name, username: (by[r.user_id] || {}).username })); },
-    async adminSetTutor(userId, f) { const ok = {}; ['status', 'id_checked', 'reference_checked', 'review_note', 'listed'].forEach(k => { if (f[k] !== undefined) ok[k] = f[k]; }); await q(sb().from('tutor_profiles').update(ok).eq('user_id', userId)); }
+    async adminSetTutor(userId, f) { const ok = {}; ['status', 'id_checked', 'reference_checked', 'review_note', 'listed'].forEach(k => { if (f[k] !== undefined) ok[k] = f[k]; }); await q(sb().from('tutor_profiles').update(ok).eq('user_id', userId)); },
+    // favourites: null where the database has none yet, so the heart just stays off
+    async myFavouriteTutors() { if (!me()) return []; try { return (await rpc('my_favourite_tutors')) || []; } catch (e) { if (/PGRST20[25]|could not find|schema cache/i.test(String(e && e.message))) return null; throw e; } },
+    async setFavouriteTutor(tutorId, on) { await rpc('set_favourite_tutor', { p_tutor: tutorId, p_on: !!on }); }
   };
 };
 
@@ -91,7 +94,7 @@ const demo = s => {
   const { db, save, uid, nowISO } = s._space, me = () => s._space.me();
   const copy = v => JSON.parse(JSON.stringify(v));
   const run = f => { try { const v = f(); save(); return Promise.resolve(v === undefined ? undefined : copy(v)); } catch (e) { return Promise.reject(e); } };
-  const T = () => { const d = db(); ['tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews'].forEach(k => { d[k] = d[k] || []; }); d.settings = d.settings || {};
+  const T = () => { const d = db(); ['tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews', 'tutor_favourites'].forEach(k => { d[k] = d[k] || []; }); d.settings = d.settings || {};
     // two checked example tutors, so the demo has someone to find
     if (!d.tutor_seeded) { d.tutor_seeded = true; const add = (username, full_name, p) => { if (d.users.some(u => u.username === username)) return; const id = uid(); d.users.push({ id, username, password: 'tutor123', full_name, role: 'tutor', independent: true, school_id: null, grade: '', created_at: nowISO() });
         d.tutor_profiles.push({ user_id: id, photo: '', languages: ['Amharic', 'English'], availability: {}, color: '#059669', listed: true, status: 'approved', id_checked: true, reference_checked: true, review_note: '', agreed_at: nowISO(), agreement_version: 1, created_at: nowISO(), updated_at: nowISO(), reviewed_at: nowISO(), ...p }); };
@@ -243,7 +246,11 @@ const demo = s => {
       if (next.status === 'approved' && t.status !== 'approved' && !(next.id_checked && next.reference_checked)) throw new Error('Check the tutor\'s ID and a reference before approving');
       const changed = next.status !== t.status; Object.assign(t, next, { reviewed_at: nowISO(), reviewed_by: me().id, updated_at: nowISO() });
       if (changed && ['approved', 'rejected', 'suspended'].includes(t.status)) { notify(userId, 'tutor.' + t.status, { approved: 'Your tutor profile is listed', rejected: 'Your tutor profile needs changes', suspended: 'Your tutor profile is paused' }[t.status], t.review_note || (t.status === 'approved' ? 'Families can now find you and ask for sessions.' : 'Open My tutoring to see what the Supademy team wrote.'), '#my/tutors');
-        if (STEM.demoAudit) STEM.demoAudit('tutor.' + t.status, 'tutor', userId, { username: U(userId).username }, null); } })
+        if (STEM.demoAudit) STEM.demoAudit('tutor.' + t.status, 'tutor', userId, { username: U(userId).username }, null); } }),
+    myFavouriteTutors: () => run(() => T().tutor_favourites.filter(f => f.user_id === (me() || {}).id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(f => f.tutor_id)),
+    setFavouriteTutor: (tutorId, on) => run(() => { const u = need(); if (!T().tutor_profiles.some(t => t.user_id === tutorId)) throw new Error('Tutor not found');
+      const F = T().tutor_favourites, has = F.find(f => f.user_id === u.id && f.tutor_id === tutorId);
+      if (on) { if (!has) F.push({ user_id: u.id, tutor_id: tutorId, created_at: nowISO() }); } else T().tutor_favourites = F.filter(f => !(f.user_id === u.id && f.tutor_id === tutorId)); })
   };
 };
 /* @end-demo-only */

@@ -2810,6 +2810,19 @@
     "updated_at"
    ]
   },
+  "tutor_favourites": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "tutor_id": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "tutor_id",
+    "created_at"
+   ]
+  },
   "tutor_messages": {
    "kind": "table",
    "columns": {
@@ -6199,6 +6212,15 @@
     "definer": true
    }
   ],
+  "my_favourite_tutors": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid[]",
+    "definer": true
+   }
+  ],
   "my_files": [
    {
     "args": [],
@@ -8297,6 +8319,21 @@
      "uuid",
      "integer",
      "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_favourite_tutor": [
+   {
+    "args": [
+     "p_tutor",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
     ],
     "required": 2,
     "returns": "void",

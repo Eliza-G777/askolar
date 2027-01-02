@@ -127,6 +127,7 @@ export interface Tables {
   timetable_lessons: { id: string; school_id: string; section_id: string; day: number; period: number; subject: string; teacher_id: string | null; room: string };
   timetable_needs: { id: string; section_id: string; subject: string; teacher_id: string | null; room: string; per_week: number; position: number };
   tutor_calls: { id: string; requester_id: string; subject_id: string; subject: string; mode: string; area: string; learner_name: string; learner_grade: string; times: string; message: string; budget: number | null; status: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null; tutor_id: string | null; request_id: string | null; agreed_at: string; expires_at: string; created_at: string; updated_at: string };
+  tutor_favourites: { user_id: string; tutor_id: string; created_at: string };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
   tutor_pay_ways: { id: string; tutor_id: string; way: string; bank: string; account_name: string; account_no: string; created_at: string; updated_at: string };
   tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null; channel_url: string; videos: Json; available_until: string | null; subject_check: Json; sample_kind: string; sample_code: string; sample_consent: Json; sample_path: string; sample_recorded_at: string | null; sample_seen_by: string | null; sample_seen_at: string | null; sample_transcript: Json; safety_answer: string; recruit_decision: string; recruit_decision_note: string; recruit_decided_by: string | null; recruit_decided_at: string | null; recruit_appeal: string; trial_status: string; trial_started_at: string | null };
@@ -370,6 +371,7 @@ export interface FunctionArgs {
   my_earnings: Record<string, never>;
   my_entry_rows: { p_comp: string };
   my_family: Record<string, never>;
+  my_favourite_tutors: Record<string, never>;
   my_files: Record<string, never>;
   my_final_checks: Record<string, never>;
   my_judging: Record<string, never>;
@@ -522,6 +524,7 @@ export interface FunctionArgs {
   set_course_instant: { p_course: string; p_on: boolean };
   set_course_place: { p_course: string; p_user: string; p_status: string };
   set_course_price: { p_course: string; p_amount_minor: number; p_how_to_pay?: string };
+  set_favourite_tutor: { p_tutor: string; p_on: boolean };
   set_file_published: { p_id: string; p_published: boolean };
   set_free_preview: { p_lesson: string; p_on: boolean };
   set_interests: { p_list: string[] };

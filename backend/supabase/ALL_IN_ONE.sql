@@ -1,5 +1,5 @@
 -- ============================================================
--- Supademy: the whole database in one file (77 migrations, made by tools/build_sql.py).
+-- Supademy: the whole database in one file (78 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 109.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -15262,6 +15262,45 @@ begin
   perform notify(p.id, 'tutor.submitted', 'A tutor profile is waiting for checking', (select full_name from profiles where id = auth.uid()), '#my/admin/tutors')
     from profiles p where p.role = 'admin';
 end $$;
+notify pgrst, 'reload schema';
+
+-- >>> 20270223120000_supademy_tutor_favourites.sql
+-- Supademy: favourite tutors -- a heart on a tutor's card and page, and favourites first in Find a tutor.
+-- Safe to run again.
+
+create table if not exists public.tutor_favourites (
+  user_id   uuid not null references public.profiles on delete cascade,
+  tutor_id  uuid not null references public.profiles on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, tutor_id)
+);
+alter table public.tutor_favourites enable row level security;
+drop policy if exists "tutor favourites own" on public.tutor_favourites;
+create policy "tutor favourites own" on public.tutor_favourites for all
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+grant select, insert, delete on public.tutor_favourites to authenticated;
+
+create index if not exists tutor_favourites_tutor on public.tutor_favourites (tutor_id);
+
+-- the caller's own list of tutor ids, newest first
+create or replace function public.my_favourite_tutors() returns uuid[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(tutor_id order by created_at desc), '{}'::uuid[])
+  from tutor_favourites where user_id = auth.uid()
+$$;
+revoke execute on function public.my_favourite_tutors() from public, anon;
+grant execute on function public.my_favourite_tutors() to authenticated;
+
+create or replace function public.set_favourite_tutor(p_tutor uuid, p_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if not exists (select 1 from tutor_profiles where user_id = p_tutor) then raise exception 'Tutor not found'; end if;
+  if p_on then insert into tutor_favourites (user_id, tutor_id) values (auth.uid(), p_tutor) on conflict do nothing;
+  else delete from tutor_favourites where user_id = auth.uid() and tutor_id = p_tutor; end if;
+end $$;
+revoke execute on function public.set_favourite_tutor(uuid, boolean) from public, anon;
+grant execute on function public.set_favourite_tutor(uuid, boolean) to authenticated;
 notify pgrst, 'reload schema';
 
 -- Check: this should say 109.

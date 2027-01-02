@@ -129,6 +129,18 @@ async def main():
         family_code = await pg.evaluate("STEM.store.makeFamilyCode()")
         ask = "u => STEM.store.requestTutor({tutor_id: (JSON.parse(localStorage.getItem('dscDemoDB_v8')).users.find(x => x.username === u) || {}).id, subject: 'Chemistry', mode: 'online', agree: true})"
         await pg.evaluate(ask, 'dawit.t')
+
+        # ---------- Favourites: a heart on a tutor's page and on cards, favourites sorted first ----------
+        await go('tutor/mekdes', 1000)
+        check(await pg.locator('.favbtn').count() == 1 and await pg.locator('.favbtn.on').count() == 0, 'a family member sees an empty heart on a tutor\'s page')
+        await pg.click('.favbtn'); await pg.wait_for_timeout(500)
+        check(await pg.locator('.favbtn.on').count() == 1 and 'Favourited' in await text('.favbtn'), 'favouriting turns the heart on')
+        await go('tutors', 1200)
+        check(await pg.locator('.tfav.on').count() == 1, 'the favourited tutor shows a filled heart in Find a tutor')
+        first_name = await pg.locator('.tgrid .tcard').first.locator('.tname b').inner_text()
+        check('Mekdes' in first_name, 'the favourited tutor is sorted first')
+        await pg.click('.tfav.on'); await pg.wait_for_timeout(500)
+        check(await pg.locator('.tfav.on').count() == 0, 'unfavouriting from the card turns the heart off again')
         await logout()
 
         # ---------- Nothing reaches a tutor before a parent says yes ----------

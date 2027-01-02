@@ -45,7 +45,8 @@ const readImage = (file, max = 400) => new Promise((res, rej) => {
 // a marketplace card: who, what they teach, how they are checked and rated, and the price per hour
 const price = t => +t.hour_rate === 0 && t.hour_rate != null ? '<span class="tprice note2">Free</span>' : t.hour_rate != null ? `<span class="tprice"><b>${Number(t.hour_rate).toLocaleString()}</b> birr<small>/hour</small></span>` : t.rate_note ? `<span class="tprice note2">${E(t.rate_note)}</span>` : '<span class="tprice note2">Ask for the price</span>';
 const top = t => (+t.stars || 0) >= 4.5 && (+t.reviews || 0) >= 3;
-const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
+const card = (t, link = true, fav) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
+  ${link && fav !== undefined ? `<button type="button" class="tfav${fav ? ' on' : ''}" data-u="${E(t.username)}" aria-pressed="${!!fav}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ico('heart')}</button>` : ''}
   <div class="tbadges">${now(t) ? '<span class="tb top">Available now</span>' : ''}${t.verified ? `<span class="tb ok" title="The Supademy team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
   <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b><small>${E((t.subjects || []).slice(0, 2).map(subjName).join(' and ') || 'Tutor')}</small></div></div>
   <p class="thead">${E(t.headline || 'Your headline')}</p>
@@ -59,6 +60,9 @@ const finder = async (box, { inApp = false } = {}) => {
   box.innerHTML = ui.loading;
   const list = await safe(() => store().tutorDirectory(), []);
   if (!list.length) { box.innerHTML = `<div class="frnone"><p><b>No tutors are listed yet.</b></p><p>Tutors appear here after the Supademy team checks them.</p>${inApp ? '' : `<p><a class="btn ghost" ${STEM.at.link('learn')}>See the free courses</a></p>`}</div>`; return list; }
+  // favourites: only signed-in families get the heart, and only once the database has the feature (a null means not yet)
+  const favs = me() && ['student', 'parent'].includes(role()) ? await safe(() => store().myFavouriteTutors(), null) : null;
+  const favSet = favs ? new Set(favs) : null;
   const subs = [...new Set(list.flatMap(t => t.subjects || []))];
   box.innerHTML = `<div class="fbar tfilters"><label class="fcell find"><span>Search</span><input type="search" class="tq" placeholder="Name, subject or town" aria-label="Search tutors"></label>
       ${STEM.fcell('Subject', 'class="ts"', [['', 'Any subject'], ...subs.map(s => [s, subjName(s)])])}${STEM.fcell('Grade', 'class="tg"', [['', 'Any grade'], ...GRADES.map(g => [g, g])])}${STEM.fcell('How', 'class="tm"', [['', 'Online or in person'], ['online', 'Online'], ['in_person', 'In person']])}
@@ -69,9 +73,18 @@ const finder = async (box, { inApp = false } = {}) => {
     const m = list.filter(t => (!v('.ts') || (t.subjects || []).includes(v('.ts'))) && (!v('.tg') || (t.grades || []).includes(v('.tg'))) && (!v('.tm') || t[v('.tm')]) && (!v('.td') || ((t.availability || {})[v('.td')] || []).length)
       && (!q || [t.full_name, t.headline, t.areas, ...(t.subjects || []).map(subjName)].join(' ').toLowerCase().includes(q)));
     const o = v('.to'), r = x => x.hour_rate == null ? 1e9 : +x.hour_rate;
-    m.sort((a, b) => o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (now(b) - now(a)) || (top(b) - top(a)) || (!!b.verified - !!a.verified));
-    grid.innerHTML = m.length ? m.map(t => list.length > 1 && !inApp ? `<div class="tcwrap">${card(t)}<button type="button" class="tcmp" data-u="${E(t.username)}" aria-pressed="false">${ico('layers')}<span>Compare</span></button></div>` : card(t)).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Supademy team checks them.'); };
-  box.querySelectorAll('input,select').forEach(x => x.oninput = draw); draw();
+    m.sort((a, b) => (favSet ? (favSet.has(b.user_id) ? 1 : 0) - (favSet.has(a.user_id) ? 1 : 0) : 0)
+      || (o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (now(b) - now(a)) || (top(b) - top(a)) || (!!b.verified - !!a.verified)));
+    const fav = t => favSet ? favSet.has(t.user_id) : undefined;
+    grid.innerHTML = m.length ? m.map(t => list.length > 1 && !inApp ? `<div class="tcwrap">${card(t, true, fav(t))}<button type="button" class="tcmp" data-u="${E(t.username)}" aria-pressed="false">${ico('layers')}<span>Compare</span></button></div>` : card(t, true, fav(t))).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Supademy team checks them.'); };
+  box.querySelectorAll('input,select').forEach(x => x.oninput = draw);
+  if (favSet) grid.onclick = async e => { const b = e.target.closest('.tfav'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const t = list.find(x => x.username === b.dataset.u); if (!t) return;
+    const on = !b.classList.contains('on');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Remove from favourites' : 'Add to favourites';
+    try { await store().setFavouriteTutor(t.user_id, on); on ? favSet.add(t.user_id) : favSet.delete(t.user_id); }
+    catch (e2) { b.classList.toggle('on', !on); b.setAttribute('aria-pressed', String(!on)); ui.toast(e2.message || 'Could not save', 'bad'); } };
+  draw();
   if (list.length > 1 && !inApp) STEM.front('compare', box, list);
   return list;
 };
@@ -119,10 +132,12 @@ STEM.pages.push({
     STEM.state.tutorPage = t;
     const u = me(), own = u && u.id === t.user_id, canAsk = u && ['student', 'parent'].includes(u.role);
     const av = t.availability || {}, hasAv = DAYS.some(([d]) => (av[d] || []).length);
+    const favs = canAsk ? await safe(() => store().myFavouriteTutors(), null) : null;
+    const isFav = favs && favs.includes(t.user_id);
     el.innerHTML = `<div class="tpage" style="--tc:${hex(t.color)}"><div class="tbanner"><div class="wrap">
         <div class="tid">${photo(t, 'tphoto big')}<div><h2>${E(t.full_name)}</h2><p class="thead">${E(t.headline)}</p>
           <p class="tbadges">${t.verified ? `<span class="tver">${ico('check')} ID and reference checked by Supademy</span>` : ''}${t.reviews ? `<span>${stars(t.stars)} ${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</span>` : '<span>New on Supademy</span>'}${t.sessions ? `<span>${t.sessions} famil${t.sessions === 1 ? 'y' : 'ies'} helped</span>` : ''}</p></div></div>
-        <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}<button class="btn ghost sharepage" type="button">Share</button></div>
+        <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}<button class="btn ghost sharepage" type="button">Share</button>${favs ? `<button type="button" class="btn ghost favbtn${isFav ? ' on' : ''}" aria-pressed="${!!isFav}">${ico('heart')} ${isFav ? 'Favourited' : 'Favourite'}</button>` : ''}</div>
         ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Supademy team lists your profile.</p>` : ''}</div></div>
       <div class="band"><div class="wrap tcols">
         <section><div class="tabout"><h3>About</h3>${ui.richText(t.bio || '')}</div>
@@ -143,6 +158,9 @@ STEM.pages.push({
     tubeWire(el);
     const ask = el.querySelector('.ask'); if (ask) ask.onclick = () => requestDialog(t);
     el.querySelector('.sharepage').onclick = () => ui.share('tutor/' + t.username, t.full_name, t.headline);
+    const favb = el.querySelector('.favbtn'); if (favb) favb.onclick = async () => { const on = !favb.classList.contains('on');
+      favb.classList.toggle('on', on); favb.setAttribute('aria-pressed', String(on)); favb.lastChild.textContent = ' ' + (on ? 'Favourited' : 'Favourite');
+      try { await store().setFavouriteTutor(t.user_id, on); } catch (er) { favb.classList.toggle('on', !on); favb.setAttribute('aria-pressed', String(!on)); favb.lastChild.textContent = ' ' + (!on ? 'Favourited' : 'Favourite'); ui.toast(ui.err(er), 'bad'); } };
     // planning the week is for the people who may ask: visitors, students and parents
     const pl = el.querySelector('.tplan'); if (!own && (!u || canAsk)) STEM.front('plan', pl, t, plan => requestDialog(t, plan)).then(() => { const x = el.querySelector('.tusual'); if (x && pl.firstChild) x.remove(); });
     if (STEM.studio) STEM.studio.front(el.querySelector('.tfront'), t);
