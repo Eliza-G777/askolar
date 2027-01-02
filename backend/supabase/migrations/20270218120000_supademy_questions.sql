@@ -38,7 +38,7 @@ begin
   if jsonb_typeof(s) <> 'object' or length(s::text) > 400000 then return 'This question is too large'; end if;
   if k = 'choice' then
     if jsonb_typeof(coalesce(q->'options', '[]')) <> 'array' or jsonb_array_length(coalesce(q->'options', '[]')) < 2 then return 'Give at least 2 options'; end if;
-    if coalesce(q->>'answer', '') !~ '^\d+$' or (q->>'answer')::int >= jsonb_array_length(q->'options') then return 'Mark the correct option'; end if;
+    if coalesce(q->>'answer', '') !~ '^\d+$' or (q->>'answer')::int >= jsonb_array_length(q->'options') then return 'Mark the correct answer'; end if;
   elsif k in ('number', 'lab') then
     if q_number(s->>'value') is null then return 'Give the correct number'; end if;
     if coalesce(s->>'margin', '') <> '' and coalesce(q_number(s->>'margin'), -1) < 0 then return 'The margin must be a number'; end if;
