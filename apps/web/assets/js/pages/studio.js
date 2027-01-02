@@ -2,16 +2,25 @@
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store;
 const TOOLS = [
-  { id: 'ask', icon: '💬', name: 'Ask anything', desc: 'A patient tutor for any school question.', ph: 'Ask a question… e.g. Why is the sky blue?' },
-  { id: 'simple', icon: '🌱', name: 'Explain simply', desc: 'Any topic explained in everyday words.', ph: 'A topic to explain… e.g. photosynthesis' },
-  { id: 'solve', icon: '🧮', name: 'Step-by-step helper', desc: 'A hint first, then the method. The answer comes after your own try.', ph: 'Paste a problem… e.g. A car goes 120 km in 2 hours. What is its speed?' },
-  { id: 'translate', icon: '🔤', name: 'Translate', desc: 'Between English and your language, with the key words.', ph: 'Text to translate…' },
-  { id: 'flashcards', icon: '🃏', name: 'Flashcards', desc: 'Study cards you can flip, on any topic.', ph: 'A topic for flashcards… e.g. parts of a cell', widget: true },
-  { id: 'quiz', icon: '✅', name: 'Practice quiz', desc: 'Five questions to test yourself, marked instantly.', ph: 'A topic for a quiz… e.g. Ohm’s law', widget: true },
-  { id: 'feedback', icon: '📝', name: 'Feedback on my writing', desc: 'Strengths and how to improve your own work.', ph: 'Paste your answer, report or essay…' }
+  { id: 'ask', name: 'Ask anything', desc: 'A patient tutor for any school question.', ph: 'Ask a question… e.g. Why is the sky blue?' },
+  { id: 'simple', name: 'Explain simply', desc: 'Any topic explained in everyday words.', ph: 'A topic to explain… e.g. photosynthesis' },
+  { id: 'solve', name: 'Step-by-step helper', desc: 'A hint first, then the method. The answer comes after your own try.', ph: 'Paste a problem… e.g. A car goes 120 km in 2 hours. What is its speed?' },
+  { id: 'translate', name: 'Translate', desc: 'Between English and your language, with the key words.', ph: 'Text to translate…' },
+  { id: 'flashcards', name: 'Flashcards', desc: 'Study cards you can flip, on any topic.', ph: 'A topic for flashcards… e.g. parts of a cell', widget: true },
+  { id: 'quiz', name: 'Practice quiz', desc: 'Five questions to test yourself, marked instantly.', ph: 'A topic for a quiz… e.g. Ohm’s law', widget: true },
+  { id: 'feedback', name: 'Feedback on my writing', desc: 'Strengths and how to improve your own work.', ph: 'Paste your answer, report or essay…' }
 ];
 let st = { tool: 'ask', model: null, compare: false, model2: null, turns: [], models: [] };
 STEM.userListeners.push(() => { st.models = []; st.turns = []; });
+const css = document.createElement('style'); css.textContent = `
+.aist{max-width:860px}.aist h1{margin:0 0 14px}.aist .tools{display:flex;flex-wrap:wrap;gap:0 22px;border-bottom:1px solid var(--line)}
+.aist .tool{display:block;padding:0;min-height:44px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut);font-size:var(--text,14px);font-weight:600}.aist .tool:hover{color:var(--ink)}.aist .tool[aria-pressed=true]{color:var(--ink);border-color:var(--brand)}
+.aist .tdesc{margin:14px 0 8px;font-size:var(--read,16px)}.aist .sform{border:0;padding:0;gap:10px}.aist .sform textarea{border:1px solid var(--field,var(--line2));border-radius:var(--r,12px);background:var(--panel)}
+.aiset{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:var(--text,14px)}.aiset label{display:flex;flex-direction:row;gap:6px;align-items:center}.aiset select{width:auto;max-width:170px;min-height:40px;font-size:var(--text,14px)}
+.ailine{margin:12px 0 0;font-size:var(--text,14px);color:var(--mut);min-height:24px}.aist .sturns{min-height:0;max-height:none;overflow:visible;padding:0;gap:0}.aist .sturn{padding:18px 0;border-top:1px solid var(--line);gap:12px}.aist .sturns:not(:empty){margin-bottom:10px;border-bottom:1px solid var(--line)}
+.aist .sturn .me{justify-self:stretch;max-width:none;background:none;color:var(--ink);padding:0;border-radius:0;font-weight:650}.aist .answer{background:none;padding:0;border-radius:0;font-size:var(--read,16px);max-width:70ch}.aist .answer .mlabel{font-size:var(--small,13px);color:var(--mut)}.aist .answers.two{gap:28px}
+.stepnext{display:grid;gap:12px;justify-items:start;padding:0 0 18px}.trybox{display:grid;gap:8px;width:100%;justify-items:start}.trybox label{display:grid;gap:4px;width:100%}.aist .fcard{max-width:520px}
+@media(max-width:640px){.aist .tools{gap:0 18px}.aist .answers.two{grid-template-columns:1fr}.aist .go{width:100%;justify-content:center;text-align:center}}`; document.head.append(css);
 const TO = [['am', 'አማርኛ'], ['om', 'Afaan Oromoo'], ['sw', 'Kiswahili']];
 // the helper's three stages: what comes next, and what the person has to do for it
 const NEXT = { hint: 'method', method: 'answer' };
@@ -52,39 +61,40 @@ STEM.aiPage = async el => {
     if (!st.model || !st.models.some(m => m.key === st.model)) st.model = st.models[0] ? st.models[0].key : null;
     if (!st.model2 || st.model2 === st.model) st.model2 = (st.models.find(m => m.key !== st.model) || {}).key || null;
     const demo = store().mode === 'demo';
-    el.innerHTML = ui.band('AI Studio', 'Several AI models and learning tools in one place. Choose a tool, pick a model, and learn by asking.', '#5a3fa8') + `<div class="band"><div class="wrap">
-      ${demo ? '<div class="out"><b>Sample answers:</b> <span>here the AI gives saved examples. On the live site it really answers.</span></div>' : ''}
-      <h3 class="sec">Choose a tool</h3>
-      <div class="tools">${TOOLS.map(t => `<button class="tool ${t.id === st.tool ? 'on' : ''}" data-t="${t.id}"><span class="ti" aria-hidden="true">${t.icon}</span><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>
-      <div class="studiobar"><div><h3 class="sec">Choose an AI model</h3><div class="chips models">${st.models.map(m => `<button data-m="${E(m.key)}" class="${m.key === st.model ? 'on' : ''}">${E(m.label)}</button>`).join('') || '<span class="muted">No models available.</span>'}</div></div>
-        <div class="cmp"><label class="check"><input type="checkbox" class="cmpbox" ${st.compare ? 'checked' : ''} ${st.models.length < 2 ? 'disabled' : ''}> Compare two models</label>
-        <select class="m2" ${st.compare ? '' : 'hidden'} aria-label="Second model">${st.models.filter(m => m.key !== st.model).map(m => `<option value="${E(m.key)}" ${m.key === st.model2 ? 'selected' : ''}>${E(m.label)}</option>`).join('')}</select></div>
-        <label class="inline tolang" ${st.tool === 'translate' ? '' : 'hidden'}>Language <select class="to" data-noi18n>${TO.map(([k, n]) => `<option value="${k}" ${k === (st.to || STEM.i18n.lang) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-        <label class="inline">Subject <select class="subj"><option value="">Any</option>${STEM.state.subjects.map(s => `<option value="${E(s.id)}">${E(s.name)}</option>`).join('')}</select></label></div>
-      <div class="studio card"><div class="sturns" aria-live="polite"></div>
-        <form class="sform"><textarea rows="3" class="sin" aria-label="Message"></textarea><div class="row between"><span class="note suse"></span><div class="row"><button type="button" class="btn ghost sm clr">Clear</button><button class="btn y go">Send</button></div></div></form></div>
-      <p class="note">AI can make mistakes. Check important facts with your teacher. Never write names or private things here. Each request counts towards your daily AI limit${st.compare ? ' (comparing uses two)' : ''}.</p>
+    const opt = (v, n, on) => `<option value="${E(v)}" ${on ? 'selected' : ''}>${E(n)}</option>`;
+    el.innerHTML = `<div class="band"><div class="wrap aist"><h1>AI Studio</h1>
+      <div class="tools" role="group" aria-label="What do you need?">${TOOLS.map(t => `<button type="button" class="tool" data-t="${t.id}" aria-pressed="${t.id === st.tool}">${t.name}</button>`).join('')}</div>
+      <p class="tdesc" aria-live="polite"></p>
+      <form class="sform"><textarea rows="3" class="sin" aria-label="Message"></textarea>
+        <div class="row between"><div class="aiset"><label class="tolang">Language <select class="to" data-noi18n>${TO.map(([k, n]) => opt(k, n, k === (st.to || STEM.i18n.lang))).join('')}</select></label>
+          <label>Subject <select class="subj"><option value="">Any</option>${STEM.state.subjects.map(s => opt(s.id, s.name)).join('')}</select></label>
+          ${st.models.length ? `<label>AI model <select class="m1" data-noi18n>${st.models.map(m => opt(m.key, m.label, m.key === st.model)).join('')}</select></label>` : '<span class="muted">No models available.</span>'}
+          ${st.models.length > 1 ? `<label class="check"><input type="checkbox" class="cmpbox" ${st.compare ? 'checked' : ''}> Compare with another</label>${st.compare ? `<label><span class="sr">Second model</span><select class="m2" data-noi18n>${st.models.filter(m => m.key !== st.model).map(m => opt(m.key, m.label, m.key === st.model2)).join('')}</select></label>` : ''}` : ''}</div>
+        <button class="btn y go">Send</button></div></form>
+      <div class="row between ailine"><span class="suse"></span><button type="button" class="linkbtn clr" hidden>Clear</button></div>
+      <div class="sturns" aria-live="polite"></div>
+      <p class="note">${demo ? '<span>Here the AI gives saved examples. On the live site it really answers.</span> ' : ''}<span>AI can make mistakes. Check important facts with your teacher, and never write names or private things here.</span></p>
     </div></div>`;
     const tool = () => TOOLS.find(t => t.id === st.tool);
     const label = k => (st.models.find(m => m.key === k) || { label: k }).label;
     const turns = el.querySelector('.sturns'), input = el.querySelector('.sin'), go = el.querySelector('.go');
     const drawTurns = () => {
-      const t = tool(); input.placeholder = t.ph; go.textContent = t.widget ? 'Make' : 'Send';
-      turns.innerHTML = st.turns.length ? st.turns.map((tn, i) => `<div class="sturn"><div class="tmsg me">${E(tn.q).replace(/\n/g, '<br>')}</div><div class="answers ${tn.answers.length > 1 ? 'two' : ''}">${tn.answers.map((a, k) => `<div class="answer"><small class="mlabel">${E(a.label)} · ${E(TOOLS.find(x => x.id === tn.tool).name)}</small><div class="abody" data-i="${i}" data-k="${k}">${a.pending ? '<div class="thinking"><i></i><i></i><i></i></div>' : a.error ? `<p class="err">${E(a.error)}</p>` : a.reply ? fmt(a.reply) : ''}</div></div>`).join('')}</div></div>`).join('')
-        : `<div class="sempty"><b>${t.icon} ${t.name}</b><p>${t.desc}</p></div>`;
+      const t = tool(); input.placeholder = t.ph; go.textContent = t.widget ? 'Make' : 'Send'; el.querySelector('.tdesc').textContent = t.desc; el.querySelector('.tolang').hidden = t.id !== 'translate'; el.querySelector('.clr').hidden = !st.turns.length;
+      turns.innerHTML = st.turns.length ? st.turns.map((tn, i) => `<div class="sturn"><div class="tmsg me">${E(tn.q).replace(/\n/g, '<br>')}</div><div class="answers ${tn.answers.length > 1 ? 'two' : ''}">${tn.answers.map((a, k) => `<div class="answer"><small class="mlabel" data-noi18n>${E(a.label)}</small><div class="abody" data-i="${i}" data-k="${k}">${a.pending ? '<div class="thinking"><i></i><i></i><i></i></div>' : a.error ? `<p class="err">${E(a.error)}</p>` : a.reply ? fmt(a.reply) : ''}</div></div>`).join('')}</div></div>`).join('')
+        : '';
       st.turns.forEach((tn, i) => tn.answers.forEach((a, k) => { const b = turns.querySelector(`.abody[data-i="${i}"][data-k="${k}"]`); if (!b || a.pending || a.error) return; if (a.cards) cardsWidget(b, a.cards); if (a.questions) quizWidget(b, a.questions); }));
       const last = st.turns[st.turns.length - 1], a = last && last.answers.length === 1 && last.answers[0];
       if (a && last.tool === 'solve' && st.tool === 'solve' && !a.pending && NEXT[a.step]) { const b = document.createElement('div'); b.className = 'stepnext';
         b.innerHTML = `${a.step === 'hint' ? '<button type="button" class="btn ghost sm more">Show me the method</button>' : ''}<form class="trybox"><label>My own try<textarea rows="3" maxlength="3000" placeholder="Write what you did and what you got. It may be wrong."></textarea></label><button class="btn sm">Check my try and show the answer</button></form>`;
         turns.append(b); const more = b.querySelector('.more'); if (more) more.onclick = () => ask('Show me the method', { step: 'method' });
         b.querySelector('form').onsubmit = e => { e.preventDefault(); const v = b.querySelector('textarea').value.trim(); if (v.length < 2) { ui.toast('Write your own try first. Then the answer is shown.', 'bad'); return; } ask('My try:\n' + v, { step: 'answer', tried: v }); }; }
-      turns.scrollTop = turns.scrollHeight;
     };
-    el.querySelectorAll('.tool').forEach(b => b.onclick = () => { st.tool = b.dataset.t; el.querySelectorAll('.tool').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('.tolang').hidden = st.tool !== 'translate'; drawTurns(); input.focus(); });
+    el.querySelectorAll('.tool').forEach(b => b.onclick = () => { st.tool = b.dataset.t; el.querySelectorAll('.tool').forEach(x => x.setAttribute('aria-pressed', x === b)); drawTurns(); input.focus(); });
     el.querySelector('.to').onchange = e => { st.to = e.target.value; };
-    el.querySelectorAll('.models button').forEach(b => b.onclick = () => { st.model = b.dataset.m; if (st.model2 === st.model) st.model2 = (st.models.find(m => m.key !== st.model) || {}).key; STEM.route({ keepScroll: true }); });
-    el.querySelector('.cmpbox').onchange = e => { st.compare = e.target.checked; STEM.route({ keepScroll: true }); };
-    el.querySelector('.m2').onchange = e => { st.model2 = e.target.value; };
+    const m1 = el.querySelector('.m1'), cb = el.querySelector('.cmpbox'), m2 = el.querySelector('.m2');
+    if (m1) m1.onchange = () => { st.model = m1.value; if (st.model2 === st.model) st.model2 = (st.models.find(m => m.key !== st.model) || {}).key; if (st.compare) STEM.route({ keepScroll: true }); };
+    if (cb) cb.onchange = e => { st.compare = e.target.checked; STEM.route({ keepScroll: true }); };
+    if (m2) m2.onchange = e => { st.model2 = e.target.value; };
     el.querySelector('.clr').onclick = () => { st.turns = []; drawTurns(); };
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); el.querySelector('.sform').requestSubmit(); } });
     const used = r => { if (r && r.limit) el.querySelector('.suse').textContent = `${Math.max(0, r.limit - r.used)} of ${r.limit} AI requests left today`; };

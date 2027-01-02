@@ -21,8 +21,8 @@ async def main():
         br = await p.chromium.launch(); cx = await br.new_context(viewport={'width': 360, 'height': 800}); await local_only(cx, B); pg = await cx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await login(pg, 'demo.liya'); await pg.goto(B + '#ai'); await pg.wait_for_selector('.tool[data-t=solve]')
-        check('hint first' in await pg.inner_text('.tool[data-t=solve]'), 'the helper says that a hint comes first')
-        await pg.click('.tool[data-t=solve]'); await pg.fill('.sin', 'A car goes 120 km in 2 hours. What is its speed?'); await pg.click('.sform .go')
+        await pg.click('.tool[data-t=solve]'); check('hint first' in await pg.inner_text('.tdesc'), 'the helper says that a hint comes first')
+        await pg.fill('.sin', 'A car goes 120 km in 2 hours. What is its speed?'); await pg.click('.sform .go')
         await pg.wait_for_selector('.stepnext'); check('Hint' in await pg.inner_text('.abody') and '60 km/h' not in await pg.inner_text('.sturns'), 'the first answer is a hint, without the result')
         check('left today' in await pg.inner_text('.suse'), 'what is left today is shown: ' + await pg.inner_text('.suse'))
         await pg.click('.trybox button'); await pg.wait_for_timeout(200); check(await pg.locator('.sturn').count() == 1 and 'own try' in await pg.inner_text('#toast'), 'no answer without a try')
@@ -33,8 +33,8 @@ async def main():
         check(await pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'it fits a phone of 360 px')
         check(await pg.locator('.tolang').is_hidden(), 'no language is asked for here'); await pg.click('.tool[data-t=translate]'); check(await pg.locator('.to option').count() == 3, 'translate asks which language')
         for lang, word in [('am', 'ፍንጭ'), ('om', 'akeeka'), ('sw', 'kidokezo')]:
-            await pg.evaluate('l => STEM.i18n.set(l)', lang); await pg.reload(); await pg.wait_for_selector('.tool[data-t=solve]'); await pg.wait_for_timeout(700)
-            check(word in await pg.inner_text('.tool[data-t=solve]'), f'the helper speaks {lang}')
+            await pg.evaluate('l => STEM.i18n.set(l)', lang); await pg.reload(); await pg.wait_for_selector('.tool[data-t=solve]'); await pg.click('.tool[data-t=solve]'); await pg.wait_for_timeout(700)
+            check(word in await pg.inner_text('.tdesc'), f'the helper speaks {lang}')
         t = await (await br.new_context(viewport={'width': 1280, 'height': 900})).new_page(); await local_only(t.context, B); t.on('pageerror', lambda e: errs.append(str(e)))
         await login(t, 'demo.tutor'); await t.goto(B + '#ai'); await t.wait_for_selector('.tool'); check(True, 'a tutor can open it')
         check(not errs, f'no script errors {errs[:2]}')
