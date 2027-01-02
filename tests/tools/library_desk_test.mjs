@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 let failed = 0;
 const check = (ok, label) => { console.log((ok ? 'ok   ' : 'FAIL ') + label); if (!ok) failed++; };
 globalThis.window = globalThis;
-globalThis.STEM = { uploads: { when() {} }, ui: { E: String }, ico: () => '', booksKit: { SUBJECT: { mathematics: 'Mathematics', physics: 'Physics', chemistry: 'Chemistry', biology: 'Biology', ict: 'Information technology', 'technical-drawing': 'Technical drawing', 'general-science': 'General science', english: 'English' }, gradeName: g => 'Grade ' + g } };
+globalThis.STEM = { ui: { E: String }, ico: () => '', booksKit: { SUBJECT: { mathematics: 'Mathematics', physics: 'Physics', chemistry: 'Chemistry', biology: 'Biology', ict: 'Information technology', 'technical-drawing': 'Technical drawing', 'general-science': 'General science', english: 'English' }, gradeName: g => 'Grade ' + g } };
 await import('../../apps/web/assets/js/space/library-desk.js');
 const { match, lines } = globalThis.STEM.libraryDesk, books = JSON.parse(readFileSync(new URL('../../tools/library/books.json', import.meta.url), 'utf8')), list = Array.isArray(books) ? books : books.books;
 const file = name => match({ name }, list), link = (url, label = '') => match({ url, label }, list);
@@ -49,11 +49,13 @@ check(lines('(https://a.example/book)')[0].url === 'https://a.example/book', 'a 
 const did = []; let fail = null, before = '';
 const box = { upload: async p => { did.push('upload ' + p); return {}; }, remove: async l => { did.push('remove ' + l[0]); return {}; } };
 Object.assign(STEM, { BOOKS: [], id: () => 'new', makeStore: () => ({ mode: 'live', _space: { me: () => ({ id: 'u1', role: 'admin' }), rpc: async (n, a) => { did.push([n, a.p_id, a.p_url, a.p_file_path, a.p_rights].join('|')); if (fail) throw fail; return before; }, sb: () => ({ storage: { from: () => box }, auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } }) } }) });
+// a stand-in for space/uploads.js, which has its own test: the file goes up, then the job that was named for it is done
+const jobs = {}; STEM.uploads = { when: (n, f) => { jobs[n] = f; }, add: f => ({ id: 'up', path: 'u1/new.pdf', mime: 'application/pdf', size: f.size }), after: async (id, job) => { await box.upload('u1/new.pdf'); return jobs[job.do]({ path: 'u1/new.pdf' }, job); } };
 await import('../../apps/web/assets/js/space/store-books.js');
-const store = STEM.makeStore(), pdf = { name: 'a.pdf', size: 5 }, why = p => p.then(() => 'allowed', e => e.message), run = async (...a) => { did.length = 0; const r = await why(store.setBookPdf(...a)); return [r, ...did]; };
+const store = STEM.store = STEM.makeStore(), pdf = { name: 'a.pdf', size: 5 }, why = p => p.then(() => 'allowed', e => e.message), run = async (...a) => { did.length = 0; const r = await why(store.setBookPdf(...a)); return [r, ...did]; };
 check(String(await run('b1', { url: ' https://a.example/x.pdf ' }, true)) === 'allowed,library_set_pdf|b1|https://a.example/x.pdf||true', 'a link is saved, and nothing is uploaded');
 before = 'u2/old.pdf'; check(String(await run('b1', { file: pdf }, true)) === 'allowed,upload u1/new.pdf,library_set_pdf|b1||u1/new.pdf|true,remove u2/old.pdf', 'a file is uploaded first, then saved, and the file it replaces is removed');
-fail = new Error('That book is not in the library'); check(String(await run('b1', { file: pdf }, true)) === 'That book is not in the library,upload u1/new.pdf,library_set_pdf|b1||u1/new.pdf|true,remove u1/new.pdf', 'when saving fails, the new file is removed and the old one is kept');
+fail = new Error('That book is not in the library'); check(String(await run('b1', { file: pdf }, true)) === 'That book is not in the library,upload u1/new.pdf,library_set_pdf|b1||u1/new.pdf|true', 'when saving fails the old file is kept; the new one waits in the tray for "Try again", and goes when it is cancelled');
 fail = new Error('Could not find the function public.library_set_pdf in the schema cache'); check((await run('b1', { url: 'https://a.example/x.pdf' }, true))[0].includes('newest migrations'), 'a database without the newest migration says so');
 fail = null; for (const [p, r, w] of [[{ url: 'https://a.example/x.pdf' }, false, 'Confirm'], [{ url: 'http://a.example/x.pdf' }, true, 'https'], [{ url: 'https://a.example/x.pdf', file: pdf }, true, 'not both'], [{ file: { name: 'a.docx', size: 5 } }, true, 'must be a PDF'], [{ file: { name: 'a.pdf', size: 51 * 1024 * 1024 } }, true, '50 MB']]) { const x = await run('b1', p, r); check(x.length === 1 && x[0].includes(w), 'refused before anything is sent: ' + x[0]); }
 let asked; globalThis.fetch = async (u, i) => { asked = [u, i.headers['x-brana-auth'], i.body]; return new Response(JSON.stringify({ ok: true, size: 9 })); };
